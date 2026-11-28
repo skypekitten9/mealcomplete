@@ -1,0 +1,17 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "mealcomplete",
+  "main": "./workers/app.ts",
+  "compatibility_date": "2026-11-20",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "mealcomplete",
+      // Production database lives in the EU (ADR 0001). This can't change once it's created.
+      "jurisdiction": "eu",
+      "migrations_dir": "migrations",
+    },
+  ],
+}

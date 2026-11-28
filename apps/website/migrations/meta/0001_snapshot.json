@@ -1,0 +1,42 @@
+{
+  "id": "79d524e9-8202-4a2e-b1d0-c8eeca62100c",
+  "prevId": "c413bb0b-1500-45bc-a560-1c39c84e5944",
+  "version": "6",
+  "dialect": "sqlite",
+  "tables": {
+    "status_message": {
+      "name": "status_message",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "message": {
+          "name": "message",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    }
+  },
+  "views": {},
+  "enums": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  },
+  "internal": {
+    "indexes": {}
+  }
+}
