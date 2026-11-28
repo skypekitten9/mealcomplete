@@ -4,4 +4,6 @@ export default [
   index("routes/home.tsx"),
   route("health", "routes/health.ts"),
   route("theme", "routes/theme.ts"),
+  // PROTOTYPE: throwaway Meal page variants.
+  route("prototype/meal", "routes/prototype.meal.tsx"),
 ] satisfies RouteConfig;
