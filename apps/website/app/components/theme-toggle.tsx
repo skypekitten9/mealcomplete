@@ -17,7 +17,6 @@ const options: Record<Theme, { label: string; Icon: LucideIcon }> = {
   system: { label: "System", Icon: MonitorIcon },
 };
 
-/** Lets the visitor choose light, dark or system, and saves the choice in the `theme` cookie. */
 export function ThemeToggle() {
   const theme = useTheme();
   const fetcher = useFetcher({ key: themeFetcherKey });

@@ -77,13 +77,18 @@
 /*
  * Overrides on top of preset b2C8AFyOO, chosen in issue #11. The preset's muted text is below
  * WCAG AA on the card in light mode, so both modes get a higher-contrast muted foreground.
+ *
+ * `--brand` is brand-coloured text. Dark `--primary` is a button fill and only 2.24:1 as text on
+ * the card, so dark mode gets a lighter green (6.7:1) without changing the button.
  */
 :root {
   --muted-foreground: oklch(0.5 0.031 107.3); /* preset: oklch(0.58 0.031 107.3) */
+  --brand: var(--primary);
 }
 
 .dark {
   --muted-foreground: oklch(0.8 0.021 106.9); /* preset: oklch(0.737 0.021 106.9) */
+  --brand: oklch(0.7 0.13 166);
 }
 
 @theme inline {
@@ -95,6 +100,7 @@
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-brand: var(--brand);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);

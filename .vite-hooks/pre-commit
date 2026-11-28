@@ -1,1 +1,5 @@
+if [ "$(git symbolic-ref --short -q HEAD)" = "main" ]; then
+  echo "main is protected on GitHub. Create a branch (git switch -c <name>), commit there and open a PR." >&2
+  exit 1
+fi
 vp staged
