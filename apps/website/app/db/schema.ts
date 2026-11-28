@@ -1,6 +1,6 @@
 import { integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 
-/** Placeholder table that proves the Worker → D1 path. Holds no domain data. */
+// Unused. Kept only until #18 drops it in a later deploy, so the live code still finds it.
 export const statusMessage = sqliteTable("status_message", {
   id: integer("id").primaryKey(),
   message: text("message").notNull(),
@@ -27,7 +27,7 @@ export const ingredient = sqliteTable(
   (table) => [uniqueIndex("ingredient_meal_position").on(table.mealId, table.position)],
 );
 
-// A Meal has a Recipe exactly when it has at least one Step, so Recipes have no table.
+// Recipes have no table: see hasRecipe in app/recipe.ts.
 export const step = sqliteTable(
   "step",
   {

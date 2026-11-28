@@ -20,6 +20,11 @@ function expectInOrder(html: string, texts: string[]) {
   expect(positions).toEqual([...positions].sort((a, b) => a - b));
 }
 
+function linkText(html: string, href: string) {
+  const link = html.match(new RegExp(`<a[^>]*href="${href}"[^>]*>(.*?)</a>`, "s"))?.[1];
+  return link?.replace(/<[^>]*>/g, "").trim();
+}
+
 describe("root route", () => {
   it("links to the Meals", async () => {
     const response = await request("/");
@@ -90,13 +95,9 @@ describe("Meal page", () => {
     const html = await (await request("/meals/3")).text();
 
     const breadcrumb = html.match(/<nav aria-label="breadcrumb".*?<\/nav>/s)?.[0] ?? "";
-    expectInOrder(breadcrumb, [
-      'href="/"',
-      "Mealcomplete",
-      'href="/meals"',
-      "All Meals",
-      "Spaghetti bolognese",
-    ]);
+    expect(linkText(breadcrumb, "/")).toBe("Mealcomplete");
+    expect(linkText(breadcrumb, "/meals")).toBe("All Meals");
+    expectInOrder(breadcrumb, ["Mealcomplete", "All Meals", "Spaghetti bolognese"]);
   });
 
   it("says when a Meal doesn't have a Recipe yet", async () => {

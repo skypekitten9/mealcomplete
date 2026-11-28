@@ -1,4 +1,3 @@
--- Custom SQL migration file, put your code below! --
 INSERT INTO `meal` (`id`, `name`, `description`) VALUES
 	(1, 'Chickpea curry', 'A mild, creamy weeknight curry with spinach. Good with rice or flatbread.'),
 	(2, 'Greek yoghurt bowl', NULL),
