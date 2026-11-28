@@ -30,6 +30,10 @@ release. Add a tool name to select part of the graph. For example, run
 
 <!--VITE PLUS END-->
 
+## Coding standards
+
+Read `CODING_STANDARDS.md` before writing a migration or a test.
+
 ## Agent skills
 
 ### Issue tracker
