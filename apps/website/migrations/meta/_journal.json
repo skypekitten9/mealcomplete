@@ -15,6 +15,20 @@
       "when": 1795869208426,
       "tag": "0001_seed_status_message",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1795905940080,
+      "tag": "0002_create_meals",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1795905943457,
+      "tag": "0003_seed_meals",
+      "breakpoints": true
     }
   ]
 }

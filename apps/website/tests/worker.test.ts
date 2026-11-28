@@ -15,11 +15,11 @@ async function htmlTag(response: Response) {
 }
 
 describe("root route", () => {
-  it("renders the status message seeded into D1", async () => {
+  it("links to the Meals", async () => {
     const response = await request("/");
 
     expect(response.status).toBe(200);
-    expect(await response.text()).toContain("Mealcomplete is connected to D1.");
+    expect(await response.text()).toContain('href="/meals"');
   });
 });
 

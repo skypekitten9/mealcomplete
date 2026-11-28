@@ -1,4 +1,4 @@
-import { Badge } from "@workspace/ui/components/badge";
+import { buttonVariants } from "@workspace/ui/components/button";
 import {
   Card,
   CardContent,
@@ -7,23 +7,16 @@ import {
   CardTitle,
 } from "@workspace/ui/components/card";
 import { Separator } from "@workspace/ui/components/separator";
-import { DatabaseIcon, LeafIcon } from "lucide-react";
+import { ArrowRightIcon, LeafIcon } from "lucide-react";
+import { Link } from "react-router";
 import { ThemeToggle } from "../components/theme-toggle";
-import { getDb } from "../db/client.server";
-import { statusMessage } from "../db/schema";
 import type { Route } from "./+types/home";
 
 export function meta(): Route.MetaDescriptors {
   return [{ title: "Mealcomplete" }];
 }
 
-export async function loader({ context }: Route.LoaderArgs) {
-  const row = await getDb(context).select().from(statusMessage).get();
-  if (!row) throw new Response("No status message", { status: 500 });
-  return { message: row.message };
-}
-
-export default function Home({ loaderData }: Route.ComponentProps) {
+export default function Home() {
   return (
     <main className="flex min-h-svh items-center justify-center p-6">
       <Card className="w-full max-w-md">
@@ -45,13 +38,10 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
           <Separator />
-          <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <DatabaseIcon className="size-4" />
-            <span>{loaderData.message}</span>
-            <Badge variant="secondary" className="ml-auto">
-              Status
-            </Badge>
-          </div>
+          <Link to="/meals" className={buttonVariants({ className: "self-start" })}>
+            Browse Meals
+            <ArrowRightIcon data-icon="inline-end" />
+          </Link>
         </CardContent>
       </Card>
     </main>
