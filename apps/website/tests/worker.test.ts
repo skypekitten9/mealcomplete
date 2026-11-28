@@ -14,12 +14,82 @@ async function htmlTag(response: Response) {
   return (await response.text()).match(/<html[^>]*>/)?.[0];
 }
 
+function expectInOrder(html: string, texts: string[]) {
+  const positions = texts.map((text) => html.indexOf(text));
+  expect(positions).not.toContain(-1);
+  expect(positions).toEqual([...positions].sort((a, b) => a - b));
+}
+
 describe("root route", () => {
   it("links to the Meals", async () => {
     const response = await request("/");
 
     expect(response.status).toBe(200);
     expect(await response.text()).toContain('href="/meals"');
+  });
+});
+
+describe("Meal page", () => {
+  it("shows a Meal's name, description, Ingredients and Steps in position order", async () => {
+    const response = await request("/meals/3");
+
+    expect(response.status).toBe(200);
+    const html = await response.text();
+    expect(html).toContain("<title>Spaghetti bolognese</title>");
+    expect(html).toContain("A slow-simmered beef ragù. Makes enough to freeze half.");
+    expectInOrder(html, [
+      "1 tbsp olive oil",
+      "1 onion, diced",
+      "1 carrot, diced",
+      "1 celery stick, diced",
+      "2 garlic cloves, crushed",
+      "500 g beef mince",
+      "2 tbsp tomato purée",
+      "2 × 400 g tins chopped tomatoes",
+      "150 ml red wine",
+      "400 g spaghetti",
+      "Parmesan, to serve",
+      "Soften the onion, carrot and celery in the oil for 10 minutes.",
+      "Add the garlic, then the mince, and brown it all over.",
+      "Stir in the tomato purée, pour in the wine and let it bubble for 2 minutes.",
+      "Add the tomatoes, cover and simmer gently for at least 45 minutes.",
+      "Cook the spaghetti, toss it with the sauce and serve with Parmesan.",
+    ]);
+  });
+
+  it("shows a breadcrumb back to the home page and the Meal list", async () => {
+    const html = await (await request("/meals/3")).text();
+
+    const breadcrumb = html.match(/<nav aria-label="breadcrumb".*?<\/nav>/s)?.[0] ?? "";
+    expectInOrder(breadcrumb, [
+      'href="/"',
+      "Mealcomplete",
+      'href="/meals"',
+      "All Meals",
+      "Spaghetti bolognese",
+    ]);
+  });
+
+  it("says when a Meal doesn't have a Recipe yet", async () => {
+    const response = await request("/meals/2");
+
+    expect(response.status).toBe(200);
+    const html = await response.text();
+    expect(html).toContain("Greek yoghurt bowl");
+    expect(html).toContain("200 g Greek yoghurt");
+    expect(html).toContain("This Meal doesn&#x27;t have a Recipe yet.");
+  });
+
+  it("returns 404 for a Meal that doesn't exist", async () => {
+    const response = await request("/meals/999");
+
+    expect(response.status).toBe(404);
+  });
+
+  it("returns 404 for an id that isn't a number", async () => {
+    const response = await request("/meals/not-a-number");
+
+    expect(response.status).toBe(404);
   });
 });
 
