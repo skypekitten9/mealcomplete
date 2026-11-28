@@ -1,5 +1,5 @@
 // PROTOTYPE: throwaway. Question: how should a Meal page show its Ingredients and Recipe?
-// Three variants of the Meal page, switchable via `?variant=A|B|C`; `?meal=no-recipe` shows a Meal without a Recipe.
+// Verdict: B. Three variants of the Meal page, switchable via `?variant=A|B|C`; `?meal=<key>` picks a Meal.
 // Data is hardcoded in memory; the real page will load it from D1.
 import { Button } from "@workspace/ui/components/button";
 import { Card, CardContent } from "@workspace/ui/components/card";
@@ -18,49 +18,7 @@ import { useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { PrototypeSwitcher } from "../components/prototype-switcher";
 import { ThemeToggle } from "../components/theme-toggle";
-
-type Meal = {
-  name: string;
-  description: string | null;
-  ingredients: string[];
-  recipe: { steps: string[] } | null;
-};
-
-const meals: Record<string, Meal> = {
-  curry: {
-    name: "Chickpea curry",
-    description: "A mild, creamy weeknight curry with spinach. Good with rice or flatbread.",
-    ingredients: [
-      "1 tbsp vegetable oil",
-      "1 onion, finely chopped",
-      "3 garlic cloves, crushed",
-      "1 thumb of ginger, grated",
-      "2 tbsp curry paste",
-      "400 g tin chopped tomatoes",
-      "400 ml tin coconut milk",
-      "2 × 400 g tins chickpeas, drained",
-      "100 g baby spinach",
-      "1 lime",
-      "Salt to taste",
-    ],
-    recipe: {
-      steps: [
-        "Heat the oil in a large pan over a medium heat and fry the onion for 8 minutes until soft and golden.",
-        "Add the garlic and ginger and cook for 1 minute, stirring so they don't catch.",
-        "Stir in the curry paste and cook for another minute until fragrant.",
-        "Pour in the chopped tomatoes and coconut milk, bring to a simmer, then add the chickpeas.",
-        "Simmer uncovered for 15 minutes, stirring now and then, until the sauce has thickened.",
-        "Stir through the spinach until it wilts, squeeze in the lime juice and season with salt.",
-      ],
-    },
-  },
-  "no-recipe": {
-    name: "Greek yoghurt bowl",
-    description: null,
-    ingredients: ["200 g Greek yoghurt", "1 handful of berries", "1 tbsp honey", "30 g granola"],
-    recipe: null,
-  },
-};
+import { meals, type Meal } from "../prototype-meals";
 
 const variants = [
   { key: "A", name: "Cookbook page" },
@@ -74,8 +32,9 @@ export function meta() {
 
 export default function PrototypeMeal() {
   const [searchParams] = useSearchParams();
-  const variant = searchParams.get("variant") ?? "A";
-  const mealKey = searchParams.get("meal") === "no-recipe" ? "no-recipe" : "curry";
+  const variant = searchParams.get("variant") ?? "B";
+  const requested = searchParams.get("meal") ?? "curry";
+  const mealKey = requested in meals ? requested : "curry";
   const meal = meals[mealKey];
 
   const otherMeal = new URLSearchParams(searchParams);
@@ -110,10 +69,13 @@ export default function PrototypeMeal() {
 function PageHeader() {
   return (
     <header className="mx-auto flex w-full max-w-5xl items-center justify-between p-4">
-      <span className="flex items-center gap-2 text-sm font-medium text-brand">
+      <Link
+        to="/prototype/meals"
+        className="flex items-center gap-2 text-sm font-medium text-brand"
+      >
         <LeafIcon className="size-5" />
-        Mealcomplete
-      </span>
+        Mealcomplete · All Meals
+      </Link>
       <ThemeToggle />
     </header>
   );
