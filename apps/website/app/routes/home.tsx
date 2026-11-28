@@ -29,8 +29,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
       <Card className="w-full max-w-md">
         <CardHeader>
           <div className="flex items-center justify-between">
-            {/* The theme's dark primary is a button fill and too dark to read as text on the card. */}
-            <div className="flex items-center gap-2 text-primary dark:text-[oklch(0.7_0.13_166)]">
+            <div className="flex items-center gap-2 text-brand">
               <LeafIcon className="size-5" />
               <span className="text-sm font-medium">Mealcomplete</span>
             </div>

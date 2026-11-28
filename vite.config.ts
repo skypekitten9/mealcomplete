@@ -11,8 +11,14 @@ export default defineConfig({
   lint: {
     // Vendored agent skills ship template files that aren't meant to compile here.
     ignorePatterns: [".agents/**", ".claude/skills/**"],
-    jsPlugins: [{ name: "vite-plus", specifier: "vite-plus/oxlint-plugin" }],
-    rules: { "vite-plus/prefer-vite-plus-imports": "error" },
+    jsPlugins: [
+      { name: "vite-plus", specifier: "vite-plus/oxlint-plugin" },
+      "./lint/mealcomplete.js",
+    ],
+    rules: {
+      "vite-plus/prefer-vite-plus-imports": "error",
+      "mealcomplete/no-arbitrary-color": "error",
+    },
     options: { typeAware: true, typeCheck: true },
   },
   test: {
