@@ -8,9 +8,10 @@ import {
 } from "@workspace/ui/components/card";
 import { asc, count, eq, sql } from "drizzle-orm";
 import { Link } from "react-router";
-import { PageHeader } from "../components/page-header";
+import { MealsLayout } from "../components/meals-layout";
 import { getDb } from "../db/client.server";
 import { ingredient, meal, step } from "../db/schema";
+import { hasRecipe } from "../recipe";
 import type { Route } from "./+types/meals";
 
 const PREVIEW_SIZE = 3;
@@ -62,50 +63,53 @@ export async function loader({ context }: Route.LoaderArgs) {
     .orderBy(ranked.mealId, sql`${ranked.rank}`);
 
   return {
-    meals: meals.map((m) => ({
-      ...m,
-      ingredientPreview: previews.filter(({ mealId }) => mealId === m.id).map(({ text }) => text),
+    meals: meals.map((summary) => ({
+      ...summary,
+      hasRecipe: hasRecipe(summary.stepCount),
+      ingredientPreview: previews
+        .filter(({ mealId }) => mealId === summary.id)
+        .map(({ text }) => text),
     })),
   };
 }
 
 export default function Meals({ loaderData }: Route.ComponentProps) {
   return (
-    <div className="min-h-svh bg-muted/40">
-      <PageHeader />
-      <main className="mx-auto max-w-5xl p-4">
-        <h1 className="font-heading text-3xl font-semibold">Meals</h1>
-        <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {loaderData.meals.map((m) => (
-            <li key={m.id}>
-              <MealCard meal={m} />
-            </li>
-          ))}
-        </ul>
-      </main>
-    </div>
+    <MealsLayout>
+      <h1 className="font-heading text-3xl font-semibold">Meals</h1>
+      <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {loaderData.meals.map((summary) => (
+          <li key={summary.id}>
+            <MealCard summary={summary} />
+          </li>
+        ))}
+      </ul>
+    </MealsLayout>
   );
 }
 
 type MealSummary = Route.ComponentProps["loaderData"]["meals"][number];
 
-function MealCard({ meal }: { meal: MealSummary }) {
-  const hiddenIngredients = meal.ingredientCount - meal.ingredientPreview.length;
+function MealCard({ summary }: { summary: MealSummary }) {
+  const hiddenIngredients = summary.ingredientCount - summary.ingredientPreview.length;
 
   return (
-    <Link to={`/meals/${meal.id}`} className="group block h-full rounded-xl">
-      <Card className="h-full transition-shadow group-hover:ring-foreground/25">
+    <Link
+      to={`/meals/${summary.id}`}
+      className="block h-full rounded-2xl transition-shadow hover:ring-2 hover:ring-foreground/15"
+    >
+      <Card className="h-full">
         <CardHeader>
-          <CardTitle className="font-heading text-lg">{meal.name}</CardTitle>
-          {meal.description && (
-            <CardDescription className="line-clamp-2">{meal.description}</CardDescription>
+          <CardTitle className="text-lg">{summary.name}</CardTitle>
+          {summary.description && (
+            <CardDescription className="line-clamp-2">{summary.description}</CardDescription>
           )}
         </CardHeader>
         <CardContent className="mt-auto flex flex-col gap-3">
-          {meal.ingredientPreview.length > 0 && (
+          {summary.ingredientPreview.length > 0 && (
             <div className="flex flex-wrap gap-1">
-              {meal.ingredientPreview.map((text, index) => (
-                <Badge key={index} variant="secondary" className="max-w-full font-normal">
+              {summary.ingredientPreview.map((text, index) => (
+                <Badge key={index} variant="secondary" className="max-w-full">
                   <span className="truncate">{text}</span>
                 </Badge>
               ))}
@@ -118,9 +122,9 @@ function MealCard({ meal }: { meal: MealSummary }) {
           )}
           <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
             <span className="tabular-nums">
-              {`${plural(meal.ingredientCount, "Ingredient")} · ${plural(meal.stepCount, "Step")}`}
+              {`${plural(summary.ingredientCount, "Ingredient")} · ${plural(summary.stepCount, "Step")}`}
             </span>
-            {meal.stepCount === 0 && <Badge variant="outline">No Recipe yet</Badge>}
+            {!summary.hasRecipe && <Badge variant="outline">No Recipe yet</Badge>}
           </div>
         </CardContent>
       </Card>
