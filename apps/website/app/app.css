@@ -1,0 +1,4 @@
+@import "@workspace/ui/globals.css";
+
+/* Tailwind only scans this app by default; the UI package's components use utility classes too. */
+@source "../../../packages/ui/src";
