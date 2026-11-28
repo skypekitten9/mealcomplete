@@ -1,11 +1,14 @@
 import { cloudflare } from "@cloudflare/vite-plugin";
 import { cloudflareTest, readD1Migrations } from "@cloudflare/vitest-plugin";
 import { reactRouter } from "@react-router/dev/vite";
+import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "vite-plus";
 
 const root = import.meta.dirname;
 
 export default defineConfig(async () => ({
+  // Resolves the `~/*` alias that shadcn components added to this app import from.
+  resolve: { tsconfigPaths: true },
   plugins: [
     process.env.VITEST
       ? cloudflareTest({
@@ -15,6 +18,7 @@ export default defineConfig(async () => ({
           },
         })
       : cloudflare({ viteEnvironment: { name: "ssr" } }),
+    tailwindcss(),
     reactRouter(),
   ],
   run: {
@@ -28,5 +32,15 @@ export default defineConfig(async () => ({
   test: {
     include: ["tests/**/*.test.ts"],
     setupFiles: ["./tests/setup.ts"],
+    // Pre-bundle the UI package's heaviest dependencies. Otherwise the Workers pool transforms
+    // their modules one by one on the first request, which pushes the root route past the timeout.
+    deps: {
+      optimizer: {
+        ssr: {
+          enabled: true,
+          include: ["lucide-react", "@base-ui/react/*"],
+        },
+      },
+    },
   },
 }));

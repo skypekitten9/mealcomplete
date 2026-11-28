@@ -7,13 +7,30 @@ import {
   ScrollRestoration,
 } from "react-router";
 import type { Route } from "./+types/root";
+import "./app.css";
+import { systemThemeScript } from "./theme";
+import { getTheme } from "./theme.server";
+import { useApplyTheme, useTheme } from "./use-theme";
+
+export async function loader({ request }: Route.LoaderArgs) {
+  return { theme: await getTheme(request) };
+}
 
 export function Layout({ children }: { children: React.ReactNode }) {
+  const theme = useTheme();
+  useApplyTheme(theme);
   return (
-    <html lang="en">
+    // The head script may add the `dark` class before hydration when the theme is "system".
+    <html
+      lang="en"
+      data-theme={theme}
+      className={theme === "dark" ? "dark" : undefined}
+      suppressHydrationWarning
+    >
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <script dangerouslySetInnerHTML={{ __html: systemThemeScript }} />
         <Meta />
         <Links />
       </head>
@@ -41,9 +58,9 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
     details = error.message;
   }
   return (
-    <main>
-      <h1>{message}</h1>
-      <p>{details}</p>
+    <main className="mx-auto max-w-md p-8">
+      <h1 className="font-heading text-2xl font-medium">{message}</h1>
+      <p className="text-muted-foreground">{details}</p>
     </main>
   );
 }
