@@ -24,7 +24,7 @@ vp run ready # check, test and build everything
 
 The website's integration tests in `apps/website/tests` run inside the Workers runtime through [`@cloudflare/vitest-plugin`](https://developers.cloudflare.com/workers/testing/vitest-integration/). They send HTTP requests to the Worker's `fetch` handler against a local D1 database. Before each test, the database is wiped and the committed migrations are applied again, so every test starts from the same known state. Tests check what an HTTP response contains, never loaders or Drizzle queries directly.
 
-GitHub Actions runs `vp check` and `vp test` on every pull request (`.github/workflows/ci.yml`).
+GitHub Actions runs `vp check` and `vp test` on every pull request (`.github/workflows/ci.yml`). This "Check and test" job is a required status check on `main`.
 
 ## Database and migrations
 
@@ -38,6 +38,29 @@ vp run website#db:migrate:remote    # apply pending migrations to the production
 
 For data changes that Drizzle can't infer (such as seed rows), create an empty migration with `vp exec --filter website drizzle-kit generate --custom --name <name>` and write the SQL by hand.
 
-**Every migration must work with the code that's currently live.** Production migrations run before the new Worker is deployed, so for a short time the old code runs against the new schema. Split breaking changes across deploys: for example, add a new column in one deploy and remove the old one in a later deploy.
+**Every migration must work with the code that's currently live.** Production migrations run before the new Worker is deployed, so for a short time the old code runs against the new schema. If a deploy fails after its migrations were applied, the old code keeps running against the new schema indefinitely. Split breaking changes across deploys: for example, add a new column in one deploy and remove the old one in a later deploy.
 
-The D1 binding is declared in `apps/website/wrangler.jsonc` with `"jurisdiction": "eu"`, so the production database is created in the EU. That can't be changed once the database exists. The production database hasn't been created yet, so `db:migrate:remote` only works once it exists and its `database_id` is added to the binding.
+The migration commands are `vite.config.ts` tasks with caching turned off, so a cached result can never skip applying migrations to a database.
+
+The D1 binding in `apps/website/wrangler.jsonc` points at the production database, `mealcomplete-prod`, which was created in the EU jurisdiction (ADR 0001). The jurisdiction can't be changed once the database exists. Local development and tests use Wrangler's local D1, never the production database.
+
+## Deployment
+
+Every push to `main` deploys to production. The `deploy` job in `.github/workflows/ci.yml` runs after "Check and test" passes, and its steps run in this order. A failure at any step stops the steps after it:
+
+1. Build the app (`vp run website#build`).
+2. Apply pending migrations to the production D1 (`vp run website#db:migrate:remote`).
+3. Deploy the Worker (`wrangler deploy`).
+4. Smoke-test the deploy: `GET /health` on the production `workers.dev` URL must return 200.
+
+Deploys share one concurrency group, so they run one at a time and a running deploy is never cancelled. If several merges land while a deploy is running, only the newest one waits and deploys next. The runs in between show as cancelled, and their changes ship with the newer commit. The job authenticates to Cloudflare with the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` GitHub Actions secrets. No credentials are in the repo.
+
+### One-time setup
+
+To rebuild the environment from scratch:
+
+1. Create a Cloudflare account (the free Workers plan is enough).
+2. Create a Cloudflare API token, limited to this account, with only the "Workers Scripts: Edit" and "D1: Edit" permissions.
+3. Create the production database in the EU jurisdiction. Double-check the jurisdiction first, because it can't be changed later: `vp exec --filter website wrangler d1 create mealcomplete-prod --jurisdiction eu`. Then put its name and ID in the `d1_databases` binding in `apps/website/wrangler.jsonc`.
+4. Add the GitHub Actions secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` to the repo.
+5. Protect `main`: require a pull request, block force-pushes, don't exempt admins, and require the "Check and test" status check.

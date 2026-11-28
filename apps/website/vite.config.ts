@@ -17,6 +17,14 @@ export default defineConfig(async () => ({
       : cloudflare({ viteEnvironment: { name: "ssr" } }),
     reactRouter(),
   ],
+  run: {
+    tasks: {
+      // Never cached: a cache hit would skip applying migrations to a database. Uncached tasks also
+      // get the full environment, so CLOUDFLARE_ACCOUNT_ID reaches Wrangler in CI.
+      "db:migrate:local": { command: "wrangler d1 migrations apply DB --local", cache: false },
+      "db:migrate:remote": { command: "wrangler d1 migrations apply DB --remote", cache: false },
+    },
+  },
   test: {
     include: ["tests/**/*.test.ts"],
     setupFiles: ["./tests/setup.ts"],

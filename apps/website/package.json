@@ -10,9 +10,7 @@
     "test": "vp test",
     "typegen": "wrangler types && react-router typegen",
     "postinstall": "vp run typegen",
-    "db:generate": "drizzle-kit generate",
-    "db:migrate:local": "wrangler d1 migrations apply DB --local",
-    "db:migrate:remote": "wrangler d1 migrations apply DB --remote"
+    "db:generate": "drizzle-kit generate"
   },
   "dependencies": {
     "drizzle-orm": "catalog:",

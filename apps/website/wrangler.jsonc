@@ -8,8 +8,9 @@
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "mealcomplete",
-      // Production database lives in the EU (ADR 0001). This can't change once it's created.
+      // Production database, created in the EU jurisdiction (ADR 0001). The jurisdiction can't change.
+      "database_name": "mealcomplete-prod",
+      "database_id": "eaf17604-b8fd-48e1-9bde-b44ebfda3126",
       "jurisdiction": "eu",
       "migrations_dir": "migrations",
     },
