@@ -7,7 +7,8 @@ on:
 
 concurrency:
   group: ci-${{ github.ref }}
-  # Superseded PR runs are cancelled. Runs on main queue instead, so a deploy is never interrupted.
+  # Superseded PR runs are cancelled. On main a running deploy is never interrupted: newer pushes
+  # wait, and if several pile up only the newest waiting run is kept (it deploys a superset).
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
@@ -32,7 +33,7 @@ jobs:
     needs: check
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    # One production deploy at a time, in merge order.
+    # Guards production even if the workflow-level group above changes: one deploy at a time.
     concurrency:
       group: deploy-production
       cancel-in-progress: false

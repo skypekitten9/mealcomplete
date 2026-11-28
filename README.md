@@ -53,7 +53,7 @@ Every push to `main` deploys to production. The `deploy` job in `.github/workflo
 3. Deploy the Worker (`wrangler deploy`).
 4. Smoke-test the deploy: `GET /health` on the production `workers.dev` URL must return 200.
 
-Deploys share one concurrency group, so two merges close together deploy one at a time, in order. The job authenticates to Cloudflare with the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` GitHub Actions secrets. No credentials are in the repo.
+Deploys share one concurrency group, so they run one at a time and a running deploy is never cancelled. If several merges land while a deploy is running, only the newest one waits and deploys next. The runs in between show as cancelled, and their changes ship with the newer commit. The job authenticates to Cloudflare with the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` GitHub Actions secrets. No credentials are in the repo.
 
 ### One-time setup
 
