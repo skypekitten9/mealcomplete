@@ -5,10 +5,12 @@ export default defineConfig({
     "*": "vp check --fix",
   },
   fmt: {
-    // Generated and rewritten by drizzle-kit.
-    ignorePatterns: ["apps/website/migrations/meta/**"],
+    // Generated and rewritten by drizzle-kit; agent skills are vendored from upstream.
+    ignorePatterns: ["apps/website/migrations/meta/**", ".agents/**", ".claude/skills/**"],
   },
   lint: {
+    // Vendored agent skills ship template files that aren't meant to compile here.
+    ignorePatterns: [".agents/**", ".claude/skills/**"],
     jsPlugins: [{ name: "vite-plus", specifier: "vite-plus/oxlint-plugin" }],
     rules: { "vite-plus/prefer-vite-plus-imports": "error" },
     options: { typeAware: true, typeCheck: true },
