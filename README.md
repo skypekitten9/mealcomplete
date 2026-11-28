@@ -40,4 +40,4 @@ For data changes that Drizzle can't infer (such as seed rows), create an empty m
 
 **Every migration must work with the code that's currently live.** Production migrations run before the new Worker is deployed, so for a short time the old code runs against the new schema. Split breaking changes across deploys: for example, add a new column in one deploy and remove the old one in a later deploy.
 
-The D1 binding is declared in `apps/website/wrangler.jsonc` with `"jurisdiction": "eu"`, so the production database is created in the EU. That can't be changed once the database exists.
+The D1 binding is declared in `apps/website/wrangler.jsonc` with `"jurisdiction": "eu"`, so the production database is created in the EU. That can't be changed once the database exists. The production database hasn't been created yet, so `db:migrate:remote` only works once it exists and its `database_id` is added to the binding.
