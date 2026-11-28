@@ -1,5 +1,6 @@
 import { cloudflare } from "@cloudflare/vite-plugin";
 import { cloudflareTest, readD1Migrations } from "@cloudflare/vitest-plugin";
+import tailwindcss from "@tailwindcss/vite";
 import { reactRouter } from "@react-router/dev/vite";
 import { defineConfig } from "vite-plus";
 
@@ -15,6 +16,7 @@ export default defineConfig(async () => ({
           },
         })
       : cloudflare({ viteEnvironment: { name: "ssr" } }),
+    tailwindcss(),
     reactRouter(),
   ],
   run: {
