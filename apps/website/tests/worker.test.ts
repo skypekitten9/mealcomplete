@@ -29,6 +29,35 @@ describe("root route", () => {
   });
 });
 
+describe("Meal list", () => {
+  it("lists every seeded Meal by name, sorted by name", async () => {
+    const response = await request("/meals");
+
+    expect(response.status).toBe(200);
+    const html = await response.text();
+    const names = ["Chickpea curry", "Greek yoghurt bowl", "Overnight oats", "Spaghetti bolognese"];
+    expectInOrder(html, names);
+  });
+
+  it("marks only the Meal without a Recipe with No Recipe yet", async () => {
+    const html = await (await request("/meals")).text();
+
+    expect(html.match(/No Recipe yet/g)).toHaveLength(1);
+    const badge = html.indexOf("No Recipe yet");
+    expect(badge).toBeGreaterThan(html.indexOf("Greek yoghurt bowl"));
+    expect(badge).toBeLessThan(html.indexOf("Overnight oats"));
+  });
+
+  it("summarises each Meal's Ingredients and Steps on its card", async () => {
+    const html = await (await request("/meals")).text();
+
+    expect(html).toContain("11 Ingredients · 6 Steps");
+    expect(html).toContain("+8 more");
+    expect(html).toContain("4 Ingredients · 0 Steps");
+    expect(html).toContain('href="/meals/1"');
+  });
+});
+
 describe("Meal page", () => {
   it("shows a Meal's name, description, Ingredients and Steps in position order", async () => {
     const response = await request("/meals/3");
