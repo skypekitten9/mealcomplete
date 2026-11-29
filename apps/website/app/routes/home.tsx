@@ -9,7 +9,7 @@ import {
 import { Separator } from "@workspace/ui/components/separator";
 import { ArrowRightIcon, LeafIcon } from "lucide-react";
 import { Link } from "react-router";
-import { ThemeToggle } from "../components/theme-toggle";
+import { ThemeToggle } from "../modules/theme";
 import type { Route } from "./+types/home";
 
 export function meta(): Route.MetaDescriptors {

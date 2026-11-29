@@ -1,4 +1,4 @@
-import { createCookie } from "react-router";
+import { createCookie, data } from "react-router";
 import { defaultTheme, isTheme, type Theme } from "./theme";
 
 const themeCookie = createCookie("theme", {
@@ -13,6 +13,8 @@ export async function getTheme(request: Request): Promise<Theme> {
   return isTheme(value) ? value : defaultTheme;
 }
 
-export function serializeTheme(theme: Theme) {
-  return themeCookie.serialize(theme);
+export async function changeTheme(request: Request) {
+  const theme = (await request.formData()).get("theme");
+  if (!isTheme(theme)) throw data("Invalid theme", { status: 400 });
+  return data(null, { headers: { "Set-Cookie": await themeCookie.serialize(theme) } });
 }

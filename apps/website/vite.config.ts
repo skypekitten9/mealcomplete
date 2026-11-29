@@ -30,7 +30,7 @@ export default defineConfig(async () => ({
     },
   },
   test: {
-    include: ["tests/**/*.test.ts"],
+    include: ["tests/**/*.test.ts", "app/modules/*/tests/**/*.test.ts"],
     setupFiles: ["./tests/setup.ts"],
     // Pre-bundle the UI package's heaviest dependencies. Otherwise the Workers pool transforms
     // their modules one by one on the first request, which pushes the root route past the timeout.

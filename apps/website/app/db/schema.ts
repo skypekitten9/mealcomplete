@@ -27,7 +27,7 @@ export const ingredient = sqliteTable(
   (table) => [uniqueIndex("ingredient_meal_position").on(table.mealId, table.position)],
 );
 
-// Recipes have no table: see hasRecipe in app/recipe.ts.
+// Recipes have no table: see hasRecipe in app/modules/meals/lib/recipe.ts.
 export const step = sqliteTable(
   "step",
   {

@@ -9,7 +9,7 @@ import {
 import { LeafIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { Link } from "react-router";
-import { ThemeToggle } from "./theme-toggle";
+import { ThemeToggle } from "~/modules/theme";
 
 export function MealsLayout({ mealName, children }: { mealName?: string; children: ReactNode }) {
   return (
