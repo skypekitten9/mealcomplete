@@ -1,6 +1,7 @@
 // PROTOTYPE (#24) variant A, "Tabs and pages": today's card grid gains All / My Meals tabs; the
 // Meal page gets an owner toolbar or an Admin banner; creating and editing is a full-page form
-// with one input per Ingredient and per Step.
+// with one input per Ingredient and per Step. Round 2: A1–A3 differ only in how the list copes
+// with ~100 Meals (the `scale` prop).
 import { Badge } from "@workspace/ui/components/badge";
 import { Button } from "@workspace/ui/components/button";
 import {
@@ -14,14 +15,17 @@ import { cn } from "@workspace/ui/lib/utils";
 import {
   ArrowDownIcon,
   ArrowUpIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
   GlobeIcon,
   LockIcon,
   PencilIcon,
   PlusIcon,
+  SearchIcon,
   ShieldIcon,
   XIcon,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   ByLine,
   DeleteButton,
@@ -44,8 +48,17 @@ import {
   type Visibility,
 } from "./store";
 
-export function VariantA(props: VariantProps) {
+/** How the list copes with ~100 Meals: the one axis the A1–A3 variants disagree on. */
+export type Scale = "pages" | "more" | "index";
+
+type ListState = { query: string; page: number; shown: number; sort: "az" | "new" };
+const PAGE_SIZE = 12;
+const MORE_STEP = 24;
+
+export function VariantA(props: VariantProps & { scale: Scale }) {
   const { store, viewer, screen, go, signIn } = props;
+  // Lives here, not in ListPage, so opening a Meal and coming back keeps your page and search.
+  const [list, setList] = useState<ListState>({ query: "", page: 1, shown: MORE_STEP, sort: "az" });
   const meal =
     screen.kind === "meal" || screen.kind === "edit"
       ? store.visible.find((m) => m.id === screen.id)
@@ -56,7 +69,7 @@ export function VariantA(props: VariantProps) {
       <TopBar viewer={viewer} signIn={signIn}>
         <span className="text-muted-foreground">/</span>
         <button type="button" onClick={() => go({ kind: "list" })} className="hover:underline">
-          All Meals
+          Meals
         </button>
         {meal && (
           <>
@@ -67,7 +80,7 @@ export function VariantA(props: VariantProps) {
       </TopBar>
       <main className="mx-auto max-w-5xl p-4 pb-24">
         <Notice store={store} />
-        {screen.kind === "list" && <ListPage {...props} />}
+        {screen.kind === "list" && <ListPage {...props} list={list} setList={setList} />}
         {screen.kind === "meal" && meal && <MealPage {...props} meal={meal} />}
         {screen.kind === "edit" && meal && canEdit(meal, viewer) && (
           <EditorPage
@@ -96,7 +109,7 @@ export function VariantA(props: VariantProps) {
           <p className="text-muted-foreground">
             This Meal doesn't exist or you can't see it.{" "}
             <Button variant="link" onClick={() => go({ kind: "list" })}>
-              Back to all Meals
+              Back to Meals
             </Button>
           </p>
         )}
@@ -105,10 +118,46 @@ export function VariantA(props: VariantProps) {
   );
 }
 
-function ListPage({ store, viewer, screen, go, signIn }: VariantProps) {
+function ListPage({
+  store,
+  viewer,
+  screen,
+  go,
+  signIn,
+  scale,
+  list,
+  setList,
+}: VariantProps & {
+  scale: Scale;
+  list: ListState;
+  setList: (next: ListState) => void;
+}) {
   const tab = screen.kind === "list" && screen.tab === "mine" ? "mine" : "all";
   const mine = store.visible.filter((m) => isOwner(m, viewer));
-  const shown = tab === "mine" ? mine : store.visible.filter((m) => m.visibility === "public");
+  const inTab = tab === "mine" ? mine : store.visible.filter((m) => m.visibility === "public");
+  const q = list.query.trim().toLowerCase();
+  const matching = inTab
+    .filter(
+      (m) =>
+        q === "" ||
+        m.name.toLowerCase().includes(q) ||
+        m.ingredients.some((i) => i.toLowerCase().includes(q)),
+    )
+    .sort((a, b) => (list.sort === "new" ? b.id - a.id : a.name.localeCompare(b.name)));
+
+  const pageCount = Math.max(1, Math.ceil(matching.length / PAGE_SIZE));
+  const page = Math.min(list.page, pageCount);
+  const visibleMeals =
+    scale === "pages"
+      ? matching.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
+      : scale === "more"
+        ? matching.slice(0, list.shown)
+        : matching;
+
+  function switchTab(key: "all" | "mine") {
+    setList({ ...list, page: 1, shown: MORE_STEP });
+    go({ kind: "list", tab: key });
+  }
 
   return (
     <>
@@ -137,7 +186,7 @@ function ListPage({ store, viewer, screen, go, signIn }: VariantProps) {
             <button
               key={key}
               type="button"
-              onClick={() => go({ kind: "list", tab: key })}
+              onClick={() => switchTab(key)}
               className={cn(
                 "-mb-px border-b-2 px-3 py-2 text-sm",
                 tab === key
@@ -151,6 +200,42 @@ function ListPage({ store, viewer, screen, go, signIn }: VariantProps) {
         </div>
       )}
 
+      {scale !== "index" && (
+        <div className="mt-4 flex flex-wrap items-center gap-3">
+          <label className="relative min-w-64 flex-1">
+            <SearchIcon className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+            <input
+              type="search"
+              className={cn(inputClass, "pl-9")}
+              placeholder="Search by name or Ingredient"
+              value={list.query}
+              onChange={(e) =>
+                setList({ ...list, query: e.target.value, page: 1, shown: MORE_STEP })
+              }
+            />
+          </label>
+          {scale === "more" && (
+            <select
+              className={cn(inputClass, "w-auto")}
+              value={list.sort}
+              onChange={(e) =>
+                setList({ ...list, sort: e.target.value as ListState["sort"], shown: MORE_STEP })
+              }
+            >
+              <option value="az">A–Z</option>
+              <option value="new">Newest first</option>
+            </select>
+          )}
+          <span className="text-sm text-muted-foreground tabular-nums">
+            {scale === "pages" && matching.length > 0
+              ? `${(page - 1) * PAGE_SIZE + 1}–${Math.min(page * PAGE_SIZE, matching.length)} of ${matching.length}`
+              : scale === "more"
+                ? `Showing ${visibleMeals.length} of ${matching.length}`
+                : null}
+          </span>
+        </div>
+      )}
+
       {tab === "mine" && mine.length === 0 ? (
         <div className="mt-6 rounded-2xl border border-dashed p-8 text-center">
           <p className="text-muted-foreground">You haven't created any Meals yet.</p>
@@ -158,35 +243,175 @@ function ListPage({ store, viewer, screen, go, signIn }: VariantProps) {
             Create your first Meal
           </Button>
         </div>
+      ) : matching.length === 0 ? (
+        <p className="mt-6 text-center text-muted-foreground">No Meals match "{list.query}".</p>
+      ) : scale === "index" ? (
+        <LetterIndex meals={matching} viewer={viewer} tab={tab} go={go} />
       ) : (
-        <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {shown.map((meal) => (
-            <li key={meal.id}>
-              <button
-                type="button"
-                onClick={() => go({ kind: "meal", id: meal.id })}
-                className="block h-full w-full rounded-2xl text-left transition-shadow hover:ring-2 hover:ring-foreground/15"
-              >
-                <Card className="h-full">
-                  <CardHeader>
-                    <CardTitle className="text-lg">{meal.name}</CardTitle>
-                    {meal.description && (
-                      <CardDescription className="line-clamp-2">{meal.description}</CardDescription>
-                    )}
-                  </CardHeader>
-                  <CardContent className="mt-auto flex items-center justify-between gap-2">
-                    <ByLine meal={meal} viewer={viewer} />
-                    {/* On "All" only your own get a marker; on "My Meals" every card shows its visibility. */}
-                    {(tab === "mine" || isOwner(meal, viewer)) && (
-                      <VisibilityBadge visibility={meal.visibility} />
-                    )}
-                  </CardContent>
-                </Card>
-              </button>
-            </li>
-          ))}
-        </ul>
+        <CardGrid meals={visibleMeals} viewer={viewer} tab={tab} go={go} />
       )}
+
+      {scale === "pages" && pageCount > 1 && (
+        <Pagination
+          page={page}
+          pageCount={pageCount}
+          onPage={(p) => {
+            setList({ ...list, page: p });
+            window.scrollTo(0, 0);
+          }}
+        />
+      )}
+      {scale === "more" && visibleMeals.length < matching.length && (
+        <div className="mt-6 flex justify-center">
+          <Button
+            variant="outline"
+            onClick={() => setList({ ...list, shown: list.shown + MORE_STEP })}
+          >
+            Show {Math.min(MORE_STEP, matching.length - visibleMeals.length)} more
+          </Button>
+        </div>
+      )}
+    </>
+  );
+}
+
+function CardGrid({
+  meals,
+  viewer,
+  tab,
+  go,
+}: {
+  meals: ProtoMeal[];
+  viewer: VariantProps["viewer"];
+  tab: "all" | "mine";
+  go: VariantProps["go"];
+}) {
+  return (
+    <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {meals.map((meal) => (
+        <li key={meal.id}>
+          <button
+            type="button"
+            onClick={() => go({ kind: "meal", id: meal.id })}
+            className="block h-full w-full rounded-2xl text-left transition-shadow hover:ring-2 hover:ring-foreground/15"
+          >
+            <Card className="h-full">
+              <CardHeader>
+                <CardTitle className="text-lg">{meal.name}</CardTitle>
+                {meal.description && (
+                  <CardDescription className="line-clamp-2">{meal.description}</CardDescription>
+                )}
+              </CardHeader>
+              <CardContent className="mt-auto flex items-center justify-between gap-2">
+                <ByLine meal={meal} viewer={viewer} />
+                {/* On "All" only your own get a marker; on "My Meals" every card shows its visibility. */}
+                {(tab === "mine" || isOwner(meal, viewer)) && (
+                  <VisibilityBadge visibility={meal.visibility} />
+                )}
+              </CardContent>
+            </Card>
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Pagination({
+  page,
+  pageCount,
+  onPage,
+}: {
+  page: number;
+  pageCount: number;
+  onPage: (page: number) => void;
+}) {
+  // First, last, and two either side of the current page; gaps become "…".
+  const pages = Array.from({ length: pageCount }, (_, i) => i + 1).filter(
+    (p) => p === 1 || p === pageCount || Math.abs(p - page) <= 2,
+  );
+  return (
+    <nav className="mt-8 flex items-center justify-center gap-1" aria-label="Pages">
+      <Button size="sm" variant="ghost" disabled={page === 1} onClick={() => onPage(page - 1)}>
+        <ChevronLeftIcon data-icon="inline-start" />
+        Previous
+      </Button>
+      {pages.map((p, i) => (
+        <span key={p} className="flex items-center gap-1">
+          {i > 0 && p - pages[i - 1] > 1 && <span className="px-1 text-muted-foreground">…</span>}
+          <Button
+            size="icon-sm"
+            variant={p === page ? "default" : "ghost"}
+            onClick={() => onPage(p)}
+            aria-current={p === page ? "page" : undefined}
+          >
+            {p}
+          </Button>
+        </span>
+      ))}
+      <Button
+        size="sm"
+        variant="ghost"
+        disabled={page === pageCount}
+        onClick={() => onPage(page + 1)}
+      >
+        Next
+        <ChevronRightIcon data-icon="inline-end" />
+      </Button>
+    </nav>
+  );
+}
+
+function LetterIndex({
+  meals,
+  viewer,
+  tab,
+  go,
+}: {
+  meals: ProtoMeal[];
+  viewer: VariantProps["viewer"];
+  tab: "all" | "mine";
+  go: VariantProps["go"];
+}) {
+  const groups = new Map<string, ProtoMeal[]>();
+  for (const meal of meals) {
+    const letter = /[a-z]/i.test(meal.name[0]) ? meal.name[0].toUpperCase() : "#";
+    groups.set(letter, [...(groups.get(letter) ?? []), meal]);
+  }
+  const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ#".split("");
+
+  return (
+    <>
+      <nav className="sticky top-0 z-10 -mx-4 mt-4 flex flex-wrap justify-center gap-0.5 bg-muted/90 px-4 py-2 backdrop-blur">
+        {letters.map((letter) =>
+          groups.has(letter) ? (
+            <a
+              key={letter}
+              href={`#letter-${letter}`}
+              className="grid size-7 place-items-center rounded-md text-sm font-medium hover:bg-background"
+            >
+              {letter}
+            </a>
+          ) : (
+            <span
+              key={letter}
+              className="grid size-7 place-items-center text-sm text-muted-foreground/40"
+            >
+              {letter}
+            </span>
+          ),
+        )}
+      </nav>
+      {[...groups.entries()]
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([letter, group]) => (
+          <section key={letter} id={`letter-${letter}`} className="scroll-mt-14">
+            <h2 className="mt-8 font-heading text-xl font-semibold text-muted-foreground">
+              {letter}
+            </h2>
+            <CardGrid meals={group} viewer={viewer} tab={tab} go={go} />
+          </section>
+        ))}
     </>
   );
 }
@@ -348,14 +573,14 @@ function EditorPage({
 
       <RowList
         title="Ingredients"
-        hint="One per line, like “200 g spaghetti”."
+        hint="Press Enter to add the next one."
         rows={draft.ingredients}
         onChange={(ingredients) => setDraft({ ...draft, ingredients })}
         addLabel="Add Ingredient"
       />
       <RowList
         title="Recipe"
-        hint="Optional. Add Steps in order; a Meal without Steps has no Recipe."
+        hint="Optional. Press Enter for the next Step, Shift+Enter for a new line within one. A Meal without Steps has no Recipe."
         rows={draft.steps}
         onChange={(steps) => setDraft({ ...draft, steps })}
         addLabel="Add Step"
@@ -420,7 +645,7 @@ function EditorPage({
 function RowList({
   title,
   hint,
-  rows,
+  rows: stored,
   onChange,
   addLabel,
   numbered,
@@ -432,6 +657,18 @@ function RowList({
   addLabel: string;
   numbered?: boolean;
 }) {
+  // Always show at least one row to type into; empty rows are dropped on save.
+  const rows = stored.length ? stored : [""];
+  const fields = useRef<(HTMLInputElement | HTMLTextAreaElement | null)[]>([]);
+  const [focusAt, setFocusAt] = useState<number | null>(null);
+
+  // Focus after React has rendered the row we just added or moved to.
+  useEffect(() => {
+    if (focusAt === null) return;
+    fields.current[focusAt]?.focus();
+    setFocusAt(null);
+  }, [focusAt]);
+
   function set(index: number, value: string) {
     onChange(rows.map((r, i) => (i === index ? value : r)));
   }
@@ -440,6 +677,28 @@ function RowList({
     const [row] = next.splice(index, 1);
     next.splice(index + delta, 0, row);
     onChange(next);
+  }
+  function insertAfter(index: number) {
+    const next = [...rows];
+    next.splice(index + 1, 0, "");
+    onChange(next);
+    setFocusAt(index + 1);
+  }
+
+  function onKeyDown(index: number, e: React.KeyboardEvent) {
+    // Enter commits this row and moves on; Shift+Enter is a line break inside a Step.
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      if (rows[index].trim() === "") return;
+      if (rows[index + 1] === "") setFocusAt(index + 1);
+      else insertAfter(index);
+    }
+    // Backspace on an empty row removes it and goes back to the one above.
+    if (e.key === "Backspace" && rows[index] === "" && rows.length > 1) {
+      e.preventDefault();
+      onChange(rows.filter((_, i) => i !== index));
+      setFocusAt(Math.max(0, index - 1));
+    }
   }
 
   return (
@@ -451,30 +710,30 @@ function RowList({
       {rows.map((row, index) => (
         <div key={index} className="flex items-start gap-2">
           {numbered && (
-            <Badge variant="secondary" className="mt-1.5 size-7 tabular-nums">
+            <Badge variant="secondary" className="mt-1 size-7 shrink-0 tabular-nums">
               {index + 1}
             </Badge>
           )}
           {numbered ? (
-            <textarea
-              className={cn(inputClass, "min-h-16")}
+            <AutoGrowTextarea
+              ref={(el) => {
+                fields.current[index] = el;
+              }}
               value={row}
-              onChange={(e) => set(index, e.target.value)}
+              placeholder={index === 0 ? "e.g. Boil the pasta in salted water." : ""}
+              onChange={(value) => set(index, value)}
+              onKeyDown={(e) => onKeyDown(index, e)}
             />
           ) : (
             <input
+              ref={(el) => {
+                fields.current[index] = el;
+              }}
               className={inputClass}
               value={row}
+              placeholder={index === 0 ? "e.g. 200 g spaghetti" : ""}
               onChange={(e) => set(index, e.target.value)}
-              onKeyDown={(e) => {
-                // Enter adds the next row, so a list can be typed without the mouse.
-                if (e.key === "Enter") {
-                  e.preventDefault();
-                  const next = [...rows];
-                  next.splice(index + 1, 0, "");
-                  onChange(next);
-                }
-              }}
+              onKeyDown={(e) => onKeyDown(index, e)}
             />
           )}
           <Button
@@ -501,6 +760,7 @@ function RowList({
             type="button"
             size="icon-sm"
             variant="ghost"
+            disabled={rows.length === 1 && row === ""}
             onClick={() => onChange(rows.filter((_, i) => i !== index))}
             aria-label="Remove"
           >
@@ -513,11 +773,49 @@ function RowList({
         size="sm"
         variant="outline"
         className="self-start"
-        onClick={() => onChange([...rows, ""])}
+        onClick={() => insertAfter(rows.length - 1)}
       >
         <PlusIcon data-icon="inline-start" />
         {addLabel}
       </Button>
     </div>
+  );
+}
+
+/** One line tall when empty, grows with its text, never shows a resize handle. */
+function AutoGrowTextarea({
+  ref,
+  value,
+  placeholder,
+  onChange,
+  onKeyDown,
+}: {
+  ref: (el: HTMLTextAreaElement | null) => void;
+  value: string;
+  placeholder: string;
+  onChange: (value: string) => void;
+  onKeyDown: (e: React.KeyboardEvent) => void;
+}) {
+  const own = useRef<HTMLTextAreaElement | null>(null);
+  useLayoutEffect(() => {
+    const el = own.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${el.scrollHeight}px`;
+  }, [value]);
+
+  return (
+    <textarea
+      ref={(el) => {
+        own.current = el;
+        ref(el);
+      }}
+      rows={1}
+      className={cn(inputClass, "resize-none overflow-hidden")}
+      value={value}
+      placeholder={placeholder}
+      onChange={(e) => onChange(e.target.value)}
+      onKeyDown={onKeyDown}
+    />
   );
 }

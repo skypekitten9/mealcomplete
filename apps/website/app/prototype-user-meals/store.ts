@@ -95,6 +95,58 @@ export function seedUserMeals(firstId: number): ProtoMeal[] {
   return meals.map((meal, index) => ({ ...meal, id: firstId + index }));
 }
 
+/** Deterministic filler so the list can be judged at ~100 Meals. */
+export function seedFillerMeals(firstId: number, count: number): ProtoMeal[] {
+  const adjectives = [
+    "Smoky",
+    "Quick",
+    "Spicy",
+    "Creamy",
+    "Lemony",
+    "Roasted",
+    "Crispy",
+    "Herby",
+    "Garlicky",
+    "Sweet",
+    "Rustic",
+    "Zesty",
+  ];
+  const dishes = [
+    "tomato pasta",
+    "chicken stew",
+    "tofu stir-fry",
+    "mushroom risotto",
+    "salmon bowl",
+    "veggie tacos",
+    "bean burgers",
+    "pumpkin soup",
+    "noodle salad",
+    "egg fried rice",
+    "falafel wraps",
+    "potato bake",
+    "lamb kofta",
+    "dal",
+    "frittata",
+  ];
+  const creators = ["anna", "bo", "carl", "dana", "erik", "fatima", null];
+  const meals: ProtoMeal[] = [];
+  for (let i = 0; i < count; i++) {
+    const createdBy = creators[i % creators.length];
+    const ingredientCount = 3 + (i % 6);
+    meals.push({
+      id: firstId + i,
+      name: `${adjectives[(i * 7) % adjectives.length]} ${dishes[(i * 5) % dishes.length]}`,
+      description: i % 3 === 0 ? null : "A filler Meal so the list has something to page through.",
+      ingredients: Array.from({ length: ingredientCount }, (_, n) => `Ingredient ${n + 1}`),
+      steps: i % 4 === 0 ? [] : ["Prepare everything.", "Cook it.", "Serve."],
+      createdBy,
+      // Every fifth Meal by a User is private, so My Meals has a mix.
+      visibility: createdBy !== null && i % 5 === 0 ? "private" : "public",
+    });
+  }
+  return meals;
+}
+
 export function isOwner(meal: ProtoMeal, viewer: Viewer) {
   return viewer.kind === "user" && meal.createdBy === viewer.username;
 }

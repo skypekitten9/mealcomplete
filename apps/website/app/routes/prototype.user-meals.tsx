@@ -1,5 +1,6 @@
-// PROTOTYPE (#24): three variants of the in-app flow for User-created Meals, switchable via
-// ?variant=A|B|C, viewed as ?as=visitor|anna|bo. Seeded with the real Built-in Meals from D1 plus
+// PROTOTYPE (#24): round 2, three takes on variant A of the in-app flow for User-created Meals,
+// switchable via ?variant=A1|A2|A3, viewed as ?as=visitor|anna|bo. (Round 1's B and C live in the
+// branch history.) Seeded with the real Built-in Meals from D1 plus
 // in-memory User Meals. Nothing is saved: reload to reset.
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router";
@@ -7,6 +8,7 @@ import { PrototypeSwitcher } from "../components/prototype-switcher";
 import { findMeal, listMeals } from "../modules/meals/index.server";
 import { StatePanel } from "../prototype-user-meals/shared";
 import {
+  seedFillerMeals,
   seedUserMeals,
   useProtoStore,
   VIEWER_LABELS,
@@ -15,8 +17,6 @@ import {
   type Screen,
 } from "../prototype-user-meals/store";
 import { VariantA } from "../prototype-user-meals/variant-a";
-import { VariantB } from "../prototype-user-meals/variant-b";
-import { VariantC } from "../prototype-user-meals/variant-c";
 import type { Route } from "./+types/prototype.user-meals";
 
 export function meta(): Route.MetaDescriptors {
@@ -41,18 +41,20 @@ export async function loader({ context }: Route.LoaderArgs) {
         ]
       : [],
   );
-  return { meals: [...meals, ...seedUserMeals(Math.max(0, ...meals.map((m) => m.id)) + 1)] };
+  const userMeals = seedUserMeals(Math.max(0, ...meals.map((m) => m.id)) + 1);
+  const filler = seedFillerMeals(Math.max(...userMeals.map((m) => m.id)) + 1, 110);
+  return { meals: [...meals, ...userMeals, ...filler] };
 }
 
 const VARIANTS = [
-  { key: "A", name: "Tabs and pages" },
-  { key: "B", name: "Library sidebar" },
-  { key: "C", name: "Table and wizard" },
+  { key: "A1", name: "Pages" },
+  { key: "A2", name: "Search and show more" },
+  { key: "A3", name: "A–Z index" },
 ];
 
 export default function PrototypeUserMeals({ loaderData }: Route.ComponentProps) {
   const [searchParams, setSearchParams] = useSearchParams();
-  const variant = searchParams.get("variant") ?? "A";
+  const variant = searchParams.get("variant") ?? "A1";
   const as = searchParams.get("as") ?? "anna";
   const viewer = VIEWERS[as] ?? VIEWERS.anna;
   const store = useProtoStore(loaderData.meals, viewer);
@@ -85,9 +87,9 @@ export default function PrototypeUserMeals({ loaderData }: Route.ComponentProps)
 
   return (
     <>
-      {variant === "A" && <VariantA {...props} />}
-      {variant === "B" && <VariantB {...props} />}
-      {variant === "C" && <VariantC {...props} />}
+      {variant === "A1" && <VariantA {...props} scale="pages" />}
+      {variant === "A2" && <VariantA {...props} scale="more" />}
+      {variant === "A3" && <VariantA {...props} scale="index" />}
       <StatePanel store={store} viewer={viewer} />
       <PrototypeSwitcher
         variants={VARIANTS}
