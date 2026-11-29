@@ -6,4 +6,6 @@ export default [
   route("meals/:id", "routes/meal.tsx"),
   route("health", "routes/health.ts"),
   route("theme", "routes/theme.ts"),
+  // PROTOTYPE (#24): throwaway User-created Meals flow.
+  route("prototype/user-meals", "routes/prototype.user-meals.tsx"),
 ] satisfies RouteConfig;
