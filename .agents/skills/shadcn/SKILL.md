@@ -9,7 +9,7 @@ allowed-tools: Bash(pnpm dlx shadcn@latest *)
 
 A framework for building ui, components and design systems. Components are added as source code to the user's project via the CLI.
 
-> **IMPORTANT:** This project uses pnpm. Run all CLI commands with `pnpm dlx shadcn@latest`, and install other dependencies with `pnpm add`. Never use `npx` or `npm`.
+> **IMPORTANT:** This project uses Vite+ (`vp`) on top of pnpm. Run all shadcn CLI commands with `pnpm dlx shadcn@latest`, and install other dependencies with `vp add --filter <workspace-package>` (e.g. `--filter @workspace/ui`). Never use `npx`, `npm`, or `pnpm add`.
 
 ## Current Project Context
 
@@ -160,7 +160,7 @@ The injected project context contains these key fields:
 - **`iconLibrary`** → determines icon imports. Use `lucide-react` for `lucide`, `@tabler/icons-react` for `tabler`, etc. Never assume `lucide-react`.
 - **`resolvedPaths`** → exact file-system destinations for components, utils, hooks, etc.
 - **`framework`** → routing and file conventions (e.g. Next.js App Router vs Vite SPA).
-- **`packageManager`** → this project uses pnpm; install non-shadcn dependencies with `pnpm add` (e.g. `pnpm add date-fns`).
+- **`packageManager`** → this project uses pnpm through Vite+; install non-shadcn dependencies with `vp add` (e.g. `vp add date-fns --filter @workspace/ui`). The workspace uses `catalogMode: prefer`, so versions land in the `pnpm-workspace.yaml` catalog.
 - **`preset`** → resolved preset code and values for the current project. Use `pnpm dlx shadcn@latest preset resolve --json` when you only need preset information.
 
 See [cli.md — `info` command](./cli.md) for the full field reference.

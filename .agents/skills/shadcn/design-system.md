@@ -86,14 +86,13 @@ Then wire up the providers in the app root:
 - Wrap the app in `TooltipProvider`.
 - Base UI: wrap the app in `Toaster` from the `toast` component and call `toast.add({ title, description, type })`. Radix: render `<Toaster />` from `sonner`.
 
-Then typecheck the app sources. In Vite apps, the root `tsc --noEmit` checks nothing because the root tsconfig only has project references:
+Then typecheck the app sources with Vite+, which formats, lints, and type checks in one pass:
 
 ```bash
-pnpm exec tsc -p tsconfig.app.json --noEmit   # Vite.
-pnpm exec tsc --noEmit                        # Next.js.
+vp check
 ```
 
-Fix generated files that fail strict checks (for example, an unused `React` import) before moving on, or `vite build` will fail.
+Fix generated files that fail strict checks (for example, an unused `React` import) before moving on, or `vp build` will fail.
 
 ---
 
@@ -208,10 +207,10 @@ Override Tailwind's shadow scale in `@theme`, not `@theme inline`. Copy multi-la
 
 ### Fonts
 
-Brand fonts are usually licensed. Use the substitutes the DESIGN.md names, installed from Fontsource with the project's package manager, and import every face you reference at the top of the CSS file:
+Brand fonts are usually licensed. Use the substitutes the DESIGN.md names, installed from Fontsource with `vp add`, and import every face you reference at the top of the CSS file:
 
 ```bash
-pnpm add @fontsource-variable/inter @fontsource-variable/cormorant-garamond @fontsource-variable/jetbrains-mono
+vp add --filter @workspace/ui @fontsource-variable/inter @fontsource-variable/cormorant-garamond @fontsource-variable/jetbrains-mono
 ```
 
 ```css
