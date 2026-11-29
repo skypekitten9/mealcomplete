@@ -1,0 +1,72 @@
+import { Badge } from "@workspace/ui/components/badge";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@workspace/ui/components/card";
+import { Link } from "react-router";
+import type { MealSummary } from "./list-meals.server";
+import { MealsLayout } from "./meals-layout";
+
+export function MealList({ meals }: { meals: MealSummary[] }) {
+  return (
+    <MealsLayout>
+      <h1 className="font-heading text-3xl font-semibold">Meals</h1>
+      <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {meals.map((summary) => (
+          <li key={summary.id}>
+            <MealCard summary={summary} />
+          </li>
+        ))}
+      </ul>
+    </MealsLayout>
+  );
+}
+
+function MealCard({ summary }: { summary: MealSummary }) {
+  const hiddenIngredients = summary.ingredientCount - summary.ingredientPreview.length;
+
+  return (
+    <Link
+      to={`/meals/${summary.id}`}
+      className="block h-full rounded-2xl transition-shadow hover:ring-2 hover:ring-foreground/15"
+    >
+      <Card className="h-full">
+        <CardHeader>
+          <CardTitle className="text-lg">{summary.name}</CardTitle>
+          {summary.description && (
+            <CardDescription className="line-clamp-2">{summary.description}</CardDescription>
+          )}
+        </CardHeader>
+        <CardContent className="mt-auto flex flex-col gap-3">
+          {summary.ingredientPreview.length > 0 && (
+            <div className="flex flex-wrap gap-1">
+              {summary.ingredientPreview.map((text, index) => (
+                <Badge key={index} variant="secondary" className="max-w-full">
+                  <span className="truncate">{text}</span>
+                </Badge>
+              ))}
+              {hiddenIngredients > 0 && (
+                <span className="px-1 py-0.5 text-xs text-muted-foreground">
+                  {`+${hiddenIngredients} more`}
+                </span>
+              )}
+            </div>
+          )}
+          <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
+            <span className="tabular-nums">
+              {`${plural(summary.ingredientCount, "Ingredient")} · ${plural(summary.stepCount, "Step")}`}
+            </span>
+            {!summary.hasRecipe && <Badge variant="outline">No Recipe yet</Badge>}
+          </div>
+        </CardContent>
+      </Card>
+    </Link>
+  );
+}
+
+function plural(n: number, noun: string) {
+  return `${n} ${noun}${n === 1 ? "" : "s"}`;
+}

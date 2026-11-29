@@ -8,8 +8,8 @@ import {
 } from "@workspace/ui/components/dropdown-menu";
 import { MonitorIcon, MoonIcon, SunIcon, type LucideIcon } from "lucide-react";
 import { useFetcher } from "react-router";
-import { isTheme, themes, type Theme } from "../theme";
-import { themeFetcherKey, useTheme } from "../use-theme";
+import { isTheme, themes, type Theme } from "./theme";
+import { themeFetcherKey, useTheme } from "./use-theme";
 
 const options: Record<Theme, { label: string; Icon: LucideIcon }> = {
   light: { label: "Light", Icon: SunIcon },

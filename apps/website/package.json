@@ -10,7 +10,8 @@
     "test": "vp test",
     "typegen": "wrangler types && react-router typegen",
     "postinstall": "vp run typegen",
-    "db:generate": "drizzle-kit generate"
+    "db:generate": "drizzle-kit generate",
+    "lint:boundaries": "depcruise app"
   },
   "dependencies": {
     "@workspace/ui": "workspace:*",
@@ -25,10 +26,12 @@
     "@cloudflare/vite-plugin": "catalog:",
     "@cloudflare/vitest-plugin": "catalog:",
     "@react-router/dev": "catalog:",
+    "@swc/core": "catalog:",
     "@tailwindcss/vite": "catalog:",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
+    "dependency-cruiser": "catalog:",
     "drizzle-kit": "catalog:",
     "tailwindcss": "catalog:",
     "typescript": "catalog:",

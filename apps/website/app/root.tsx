@@ -8,17 +8,15 @@ import {
 } from "react-router";
 import type { Route } from "./+types/root";
 import "./app.css";
-import { systemThemeScript } from "./theme";
-import { getTheme } from "./theme.server";
-import { useApplyTheme, useTheme } from "./use-theme";
+import { systemThemeScript, useDocumentTheme } from "./modules/theme";
+import { getTheme } from "./modules/theme/index.server";
 
 export async function loader({ request }: Route.LoaderArgs) {
   return { theme: await getTheme(request) };
 }
 
 export function Layout({ children }: { children: React.ReactNode }) {
-  const theme = useTheme();
-  useApplyTheme(theme);
+  const theme = useDocumentTheme();
   return (
     // The head script may add the `dark` class before hydration when the theme is "system".
     <html

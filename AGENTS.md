@@ -38,6 +38,8 @@ release. Add a tool name to select part of the graph. For example, run
 
 Read `CODING_STANDARDS.md` before writing a migration or a test.
 
+Website features are deep Modules: see [apps/website/app/modules/README.md](./apps/website/app/modules/README.md) before adding or importing one.
+
 ## Agent skills
 
 ### Issue tracker
