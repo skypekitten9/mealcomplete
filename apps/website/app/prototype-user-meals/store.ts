@@ -129,6 +129,30 @@ export function seedFillerMeals(firstId: number, count: number): ProtoMeal[] {
     "frittata",
   ];
   const creators = ["anna", "bo", "carl", "dana", "erik", "fatima", null];
+  const descriptions = [
+    null,
+    "Weeknight staple.",
+    "A slow Sunday dish that fills the whole flat with the smell of garlic and thyme. Makes enough for leftovers, and it tastes even better the next day.",
+    "Ready in 20 minutes.",
+    null,
+    "My take on the version from the café around the corner, with a bit more heat and a lot more herbs than they'd dare.",
+    "Kid-approved.",
+  ];
+  const pantry = [
+    "2 cloves garlic",
+    "1 onion",
+    "400 g tinned chopped tomatoes",
+    "Salt",
+    "1 tbsp olive oil",
+    "250 g dried pasta, any short shape",
+    "Pepper",
+    "1 bunch fresh coriander, leaves and stalks",
+    "2 eggs",
+    "200 ml coconut milk",
+    "1 lemon",
+    "300 g firm tofu, pressed and cubed",
+    "Rice",
+  ];
   const meals: ProtoMeal[] = [];
   for (let i = 0; i < count; i++) {
     const createdBy = creators[i % creators.length];
@@ -136,8 +160,12 @@ export function seedFillerMeals(firstId: number, count: number): ProtoMeal[] {
     meals.push({
       id: firstId + i,
       name: `${adjectives[(i * 7) % adjectives.length]} ${dishes[(i * 5) % dishes.length]}`,
-      description: i % 3 === 0 ? null : "A filler Meal so the list has something to page through.",
-      ingredients: Array.from({ length: ingredientCount }, (_, n) => `Ingredient ${n + 1}`),
+      // Uneven descriptions and Ingredient lengths, so card heights differ like real Meals would.
+      description: descriptions[i % descriptions.length],
+      ingredients: Array.from(
+        { length: ingredientCount },
+        (_, n) => pantry[(i * 3 + n * 7) % pantry.length],
+      ),
       steps: i % 4 === 0 ? [] : ["Prepare everything.", "Cook it.", "Serve."],
       createdBy,
       // Every fifth Meal by a User is private, so My Meals has a mix.
