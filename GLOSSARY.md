@@ -5,8 +5,12 @@ Mealcomplete is a meal planner. Users combine Meals into a Meal Plan, and the go
 ## Language
 
 **Meal**:
-A dish with ingredients and the nutritional values that go with them.
-_Avoid_: Dish
+A dish with ingredients and the nutritional values that go with them. A Meal is either **private**, seen only by the User who created it, or **public**, seen by everyone.
+_Avoid_: Dish, recipe (for the whole dish)
+
+**Built-in Meal**:
+A public Meal that comes with Mealcomplete rather than being created by a User.
+_Avoid_: Default meal, seed meal, starter meal
 
 **Ingredient**:
 One entry in a Meal's ordered list of what goes into it, such as "200 g spaghetti".
@@ -27,6 +31,14 @@ _Avoid_: Plan, menu, schedule
 **User**:
 A person with their own account in Mealcomplete. A User owns their Meal Plans.
 _Avoid_: Account, member, customer
+
+**Username**:
+The unique name a User picks the first time they sign in, and can change later. It is shown on their public Meals.
+_Avoid_: Display name, handle, nickname
+
+**Admin**:
+A User who may edit, remove or make private any public Meal. A Built-in Meal can only be edited or removed. An Admin never sees private Meals.
+_Avoid_: Moderator, superuser
 
 ## Codebase
 
