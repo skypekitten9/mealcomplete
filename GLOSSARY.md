@@ -27,3 +27,9 @@ _Avoid_: Plan, menu, schedule
 **User**:
 A person with their own account in Mealcomplete. A User owns their Meal Plans.
 _Avoid_: Account, member, customer
+
+## Codebase
+
+**Module**:
+A feature of the website app, such as Meals, in its own folder under `apps/website/app/modules/`. Other code reaches a Module only through its entry points, the files at its root; everything in its subfolders is hidden. Unlike a workspace package, a Module depends on the app's runtime.
+_Avoid_: Package, feature folder
