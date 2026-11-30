@@ -44,6 +44,14 @@ Website features are deep Modules: see [apps/website/app/modules/README.md](./ap
 
 Steps 1 and 2 must pass. Step 3 is a review aid, not a gate: it mutates the lines your branch changed and lists the mutants your tests did not catch. Use the mutation-testing skill to read the report, then tighten a test or say why the behaviour is unspecified. Do not add it to `vp run ready`, CI or the pre-commit hook.
 
+### About agent-browser
+
+agent-browser lets you drive a real browser through the app from the
+terminal: open a page, click, and read the DOM back. Use it to check a change
+that `vp check` and `vp test` cannot see, and to answer a question about the
+page yourself rather than asking the person you are working for. See
+`docs/agents/agent-browser.md`.
+
 ## Agent skills
 
 ### Issue tracker
