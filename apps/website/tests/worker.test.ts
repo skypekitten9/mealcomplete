@@ -32,6 +32,13 @@ describe("root route", () => {
     expect(response.status).toBe(200);
     expect(await response.text()).toContain('href="/meals"');
   });
+
+  it("server-renders the Celebrate button", async () => {
+    const response = await request("/");
+
+    expect(response.status).toBe(200);
+    expect(await response.text()).toContain('aria-label="Celebrate"');
+  });
 });
 
 describe("Meal list", () => {
