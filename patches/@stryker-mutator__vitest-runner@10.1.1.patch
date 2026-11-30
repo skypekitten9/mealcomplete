@@ -1,0 +1,17 @@
+diff --git a/dist/src/vitest-test-runner.js b/dist/src/vitest-test-runner.js
+index ea9f88cbc22d06e514c049ccbfdb0b46439df1aa..269da763cb072fc2528b52af22df942ef0bcdcd8 100644
+--- a/dist/src/vitest-test-runner.js
++++ b/dist/src/vitest-test-runner.js
+@@ -169,7 +169,11 @@ export class VitestTestRunner {
+             !options.testFiles) {
+             this.log.warn('Vitest failed to find test files related to mutated files. Either disable `vitest.related` or import your source files directly from your test files. See https://stryker-mutator.io/docs/stryker-js/troubleshooting/#vitest-failed-to-find-test-files-related-to-mutated-files');
+         }
+-        const mutantCoverage = this.readMutantCoverage();
++        // Patched: report no coverage when `coverageAnalysis` is "off". Otherwise Stryker core sees
++        // coverage and runs only the "covering" tests per mutant, which is unreliable in workerd.
++        const mutantCoverage = this.options.coverageAnalysis === 'off'
++            ? undefined
++            : this.readMutantCoverage();
+         if (testResult.status === DryRunStatus.Complete) {
+             return {
+                 status: testResult.status,

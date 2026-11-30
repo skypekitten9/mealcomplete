@@ -11,3 +11,13 @@ vp install                              # install dependencies, generate Worker 
 vp run website#db:migrate:local         # create the local D1 database and apply migrations
 vp run dev                              # start the app at http://localhost:5173
 ```
+
+## Testing
+
+```bash
+vp test                                 # unit and Worker tests
+vp run test:mutation                    # Stryker mutation testing on the lines your branch changed
+vp run test:mutation <path>             # ...or on whole files or directories
+```
+
+Mutation testing needs [`jq`](https://jqlang.org/) on your PATH (`sudo apt install jq` or `brew install jq`); the command checks before it starts. It writes `reports/mutation/mutation.html` for browsing. It's a review aid, not a gate, so it isn't part of `vp run ready`.

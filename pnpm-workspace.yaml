@@ -11,6 +11,12 @@ catalog:
   "@cloudflare/vitest-plugin": ^1.9.2
   "@fontsource-variable/nunito-sans": ^5.3.0
   "@react-router/dev": ^8.5.3
+  # Pinned: the vitest runner carries a patch (see patchedDependencies) that only applies to this
+  # version, and the three packages are released together. To upgrade, bump all three, then
+  # re-create the patch or drop it if upstream fixed "coverageAnalysis: off".
+  "@stryker-mutator/api": 10.1.1
+  "@stryker-mutator/core": 10.1.1
+  "@stryker-mutator/vitest-runner": 10.1.1
   "@swc/core": ^1.16.22
   "@tailwindcss/vite": ^4.3.5
   "@types/node": ^26.6.5
@@ -32,6 +38,8 @@ catalog:
   typescript: ^7.0.2
   vite: npm:@voidzero-dev/vite-plus-core@8.3.8001
   vite-plus: 1.8.0
+  # Pinned to the Vitest that vite-plus bundles; Stryker imports it directly.
+  vitest: 5.1.1
   wrangler: ^4.168.0
 overrides:
   vite@*: "catalog:"
@@ -39,3 +47,5 @@ allowBuilds:
   "@swc/core": true
   esbuild: true
   workerd: true
+patchedDependencies:
+  "@stryker-mutator/vitest-runner@10.1.1": patches/@stryker-mutator__vitest-runner@10.1.1.patch

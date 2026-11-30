@@ -6,10 +6,6 @@ This project is using Vite+, a unified toolchain built on top of Vite, Rolldown,
 
 Docs are local at `node_modules/vite-plus/docs` or online at https://viteplus.dev/guide/.
 
-## Package Manager
-
-The package manager is pnpm. Run one-off CLIs with `pnpm dlx <pkg>`, both in your own commands and in commands you give the user.
-
 ## Built-in Commands vs Scripts
 
 `vp <name>` runs a built-in command. `vp run <name>` runs a `package.json` script or a `vite.config.ts` task. Scripts cannot overwrite built-ins, so `vp dev` and `vp run dev` may do different things. Check `package.json` and `vite.config.ts` first, and run `vp run <name>` when the project defines a script or task with that name.
@@ -39,6 +35,14 @@ release. Add a tool name to select part of the graph. For example, run
 Read `CODING_STANDARDS.md` before writing a migration or a test.
 
 Website features are deep Modules: see [apps/website/app/modules/README.md](./apps/website/app/modules/README.md) before adding or importing one.
+
+## Review before reporting a change complete
+
+1. `vp check`
+2. `vp test`
+3. `vp run test:mutation` (requires `jq`)
+
+Steps 1 and 2 must pass. Step 3 is a review aid, not a gate: it mutates the lines your branch changed and lists the mutants your tests did not catch. Use the mutation-testing skill to read the report, then tighten a test or say why the behaviour is unspecified. Do not add it to `vp run ready`, CI or the pre-commit hook.
 
 ## Agent skills
 

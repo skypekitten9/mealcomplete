@@ -27,5 +27,10 @@ export default defineConfig({
   },
   run: {
     cache: true,
+    tasks: {
+      // Diff-based mutation testing with Stryker; see scripts/mutate-diff.ts. Never cached: a cache
+      // hit would replay an old report for code that has since changed.
+      "test:mutation": { command: "vpx scripts/mutate-diff.ts", cache: false },
+    },
   },
 });
