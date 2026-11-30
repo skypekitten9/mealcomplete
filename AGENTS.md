@@ -66,6 +66,10 @@ page yourself rather than asking the person you are working for. See
 
 Issues are tracked in GitHub Issues at `skypekitten9/mealcomplete` via the `gh` CLI. See `docs/agents/issue-tracker.md`.
 
+### Software factory
+
+Labelling an issue or PR `agent:explore`, `agent:implement`, `agent:review` or `agent:implement-spec` hands it to a GitHub workflow that runs an agent through Sandcastle. See `docs/agents/software-factory.md`.
+
 ### Triage labels
 
 Uses the default five triage labels (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`). See `docs/agents/triage-labels.md`.

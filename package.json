@@ -9,12 +9,14 @@
     "prepare": "vp config"
   },
   "devDependencies": {
+    "@ai-hero/sandcastle": "catalog:",
     "@stryker-mutator/api": "catalog:",
     "@stryker-mutator/core": "catalog:",
     "@stryker-mutator/vitest-runner": "catalog:",
     "@types/node": "catalog:",
     "vite-plus": "catalog:",
-    "vitest": "catalog:"
+    "vitest": "catalog:",
+    "zod": "catalog:"
   },
   "devEngines": {
     "packageManager": {
