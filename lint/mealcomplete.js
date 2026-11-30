@@ -25,11 +25,13 @@ const noArbitraryColor = defineRule({
   },
 });
 
-// The elements an expression can render in a child's place, looking through `?:`, `&&`, `||`, `??`.
+// `??` is a LogicalExpression too, so it is covered alongside `&&` and `||`.
 function renderedElements(expression) {
   switch (expression.type) {
     case "JSXElement":
       return [expression];
+    case "JSXExpressionContainer":
+      return renderedElements(expression.expression);
     case "ConditionalExpression":
       return [
         ...renderedElements(expression.consequent),
@@ -62,22 +64,18 @@ const noDuplicateSiblingKey = defineRule({
     const check = (node) => {
       const seen = new Set();
       for (const child of node.children) {
-        const elements =
-          child.type === "JSXExpressionContainer"
-            ? renderedElements(child.expression)
-            : renderedElements(child);
         // The branches of one conditional fill the same slot, so they may share a key with each other.
-        const slotKeys = new Map();
-        for (const element of elements) {
+        const slotKeys = new Set();
+        for (const element of renderedElements(child)) {
           const attribute = keyAttribute(element);
           if (!attribute?.value) continue;
           const key = context.sourceCode.getText(attribute.value);
           if (seen.has(key)) {
             context.report({ node: attribute, messageId: "noDuplicateSiblingKey", data: { key } });
           }
-          slotKeys.set(key, attribute);
+          slotKeys.add(key);
         }
-        for (const key of slotKeys.keys()) seen.add(key);
+        for (const key of slotKeys) seen.add(key);
       }
     };
     return { JSXElement: check, JSXFragment: check };
