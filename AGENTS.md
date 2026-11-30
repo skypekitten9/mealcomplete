@@ -36,6 +36,14 @@ Read `CODING_STANDARDS.md` before writing a migration or a test.
 
 Website features are deep Modules: see [apps/website/app/modules/README.md](./apps/website/app/modules/README.md) before adding or importing one.
 
+## Subagents
+
+Delegate read-only legwork whose answer you need but whose transcript you don't, and ask for paths, excerpts and conclusions:
+
+- Surveying code before an edit (the Explore agent).
+- Researching dependency docs or source, in `node_modules` or on the web.
+- Running `vp run test:mutation` and reading its report: ask for the survivors only.
+
 ## Review before reporting a change complete
 
 1. `vp check`

@@ -95,6 +95,10 @@ function isSource(file: string): boolean {
   return /\.tsx?$/.test(file) && !/\.(test|d)\.tsx?$/.test(file) && !file.includes("/tests/");
 }
 
+function isTestFile(file: string): boolean {
+  return /\.test\.tsx?$/.test(file) || file.includes("/tests/");
+}
+
 function isTested(file: string): boolean {
   return TESTED_ROOTS.some((root) => file.startsWith(root));
 }
@@ -185,10 +189,33 @@ const mutate = targets.flatMap(({ file, lines }) =>
   lines ? lines.map((range) => `${file}:${range}`) : [file],
 );
 
+/**
+ * Stryker's incremental cache reuses a mutant's old result when its source line is unchanged, even
+ * if a test added on this branch now kills it: a stale "Survived" that sends you hunting for a gap
+ * that is not there. When the branch touches a test, rerun every targeted mutant.
+ */
+const base = findDiffBase() ?? "HEAD";
+const changedTests = [
+  ...git(["diff", "--name-only", base]),
+  ...git(["ls-files", "--others", "--exclude-standard"]),
+].filter(isTestFile);
+const force = changedTests.length > 0;
+if (force) {
+  console.log(`Test files changed (${changedTests.length}), so ignoring the incremental cache.\n`);
+}
+
 // Pass the list as one argument, not through a shell, so a path with a space or a shell character
 // cannot change the command.
 try {
-  execFileSync("pnpm", ["exec", "stryker", "run", "--mutate", mutate.join(",")], {
+  const stryker = [
+    "exec",
+    "stryker",
+    "run",
+    "--mutate",
+    mutate.join(","),
+    ...(force ? ["--force"] : []),
+  ];
+  execFileSync("pnpm", stryker, {
     cwd: repoRoot,
     stdio: "inherit",
   });

@@ -9,7 +9,7 @@ description: Reading a Stryker mutation report from JSON — list the surviving 
 
 - `reports/mutation/mutation.json` — **the report**: the result of the last run, and the file to query.
 - `reports/mutation/mutation.html` — the same data, for a human to open in a browser.
-- `reports/stryker-incremental.json` — the incremental **cache**. Same shape, but it carries results merged from earlier runs, so a mutant in it may be stale.
+- `reports/stryker-incremental.json` — the incremental **cache**. Same shape, but it carries results merged from earlier runs, so a mutant in it may be stale. When your branch touches a test file, `test:mutation` passes `--force` and skips the cache, so every survivor in the report is current.
 
 Running it needs `jq` on the PATH; the command checks for it before starting Stryker and stops with install instructions if it is missing.
 
