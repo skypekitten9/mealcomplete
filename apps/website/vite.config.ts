@@ -5,6 +5,8 @@ import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "vite-plus";
 
 const root = import.meta.dirname;
+// Set in each Vitest process that Stryker starts.
+const strykerWorker = process.env.STRYKER_MUTATOR_WORKER;
 
 export default defineConfig(async () => ({
   // Resolves the `~/*` alias that shadcn components added to this app import from.
@@ -32,12 +34,18 @@ export default defineConfig(async () => ({
   test: {
     include: ["tests/**/*.test.ts", "app/modules/*/tests/**/*.test.ts"],
     setupFiles: ["./tests/setup.ts"],
+    // Without the pre-bundle (see below) the first request under Stryker can pass the 5s default.
+    // Stryker sets its own per-mutant timeouts on top of this.
+    testTimeout: strykerWorker ? 30_000 : undefined,
     // Pre-bundle the UI package's heaviest dependencies. Otherwise the Workers pool transforms
     // their modules one by one on the first request, which pushes the root route past the timeout.
+    // Off under Stryker (`vp run test:mutation`): its sandbox never matches the cached pre-bundle,
+    // so Vite re-optimizes mid-run, and the reload hangs requests. Mutants then read as Timeout
+    // (counted as killed), hiding survivors.
     deps: {
       optimizer: {
         ssr: {
-          enabled: true,
+          enabled: !strykerWorker,
           include: ["lucide-react", "@base-ui/react/*"],
         },
       },

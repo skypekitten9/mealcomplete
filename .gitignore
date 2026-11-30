@@ -34,3 +34,8 @@ dist-ssr
 !.vscode/
 !.vscode/settings.json
 !.vscode/extensions.json
+
+# Stryker sandbox, log and reports (including the incremental cache, reports/stryker-incremental.json)
+.stryker-tmp/
+reports/
+stryker.log
