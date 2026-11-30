@@ -29,6 +29,7 @@
     "app/**/*",
     "workers/**/*",
     "tests/**/*",
+    "e2e/**/*",
     "worker-configuration.d.ts",
     "*.ts"
   ]
