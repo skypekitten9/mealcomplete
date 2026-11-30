@@ -10,6 +10,6 @@ Mealcomplete runs as a React Router app on Cloudflare Workers, with D1 (SQLite) 
 ## Consequences
 
 - The database is SQLite, not Postgres. Moving off D1 later means a data migration and possibly rewriting queries.
-- Authentication isn't bundled. We'll add it ourselves (planned: Better Auth on D1) in the first slice that needs it.
+- Authentication isn't bundled. It comes from WorkOS AuthKit (ADR-0002).
 - D1's jurisdiction can't change after the database is created, so the EU choice is effectively permanent for this database.
 - The free tier allows 100K Worker requests/day, 10 ms CPU per request and 500 MB per database, and queries fail when the daily limit is hit. The upgrade path is the $5/month Workers Paid plan.
