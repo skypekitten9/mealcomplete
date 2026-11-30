@@ -19,6 +19,8 @@ while read -r bytes path; do
   case "$path" in
     # Generated or vendored: nobody edits these by hand, so their size isn't ours to fix.
     pnpm-lock.yaml | apps/website/migrations/meta/* | .agents/* | .claude/skills/*) continue ;;
+    # GitHub reads a workflow as one file, so it cannot be split.
+    .github/workflows/*) continue ;;
   esac
   # numstat prints "-" for binary files, which agents don't read as text.
   git diff --cached --numstat -- "$path" | grep -q '^-' && continue

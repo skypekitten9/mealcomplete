@@ -6,6 +6,7 @@ packages:
 catalogMode: prefer
 
 catalog:
+  "@ai-hero/sandcastle": ^0.15.0
   "@base-ui/react": ^1.9.0
   "@cloudflare/vite-plugin": ^1.70.2
   "@cloudflare/vitest-plugin": ^1.9.2
@@ -45,6 +46,7 @@ catalog:
   # Pinned to the Vitest that vite-plus bundles; Stryker imports it directly.
   vitest: 5.1.1
   wrangler: ^4.168.0
+  zod: ^4.6.7
 overrides:
   vite@*: "catalog:"
 allowBuilds:
@@ -53,3 +55,5 @@ allowBuilds:
   workerd: true
 patchedDependencies:
   "@stryker-mutator/vitest-runner@10.1.1": patches/@stryker-mutator__vitest-runner@10.1.1.patch
+minimumReleaseAgeExclude:
+  - "@ai-hero/sandcastle@0.15.0"
