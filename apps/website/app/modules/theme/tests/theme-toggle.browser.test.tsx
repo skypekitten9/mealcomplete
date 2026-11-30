@@ -4,7 +4,7 @@ import { renderPage } from "../../../../tests/browser/render-page";
 import { ThemeToggle } from "../index";
 
 it("keeps showing the theme the user chose once it is saved", async () => {
-  renderPage(<ThemeToggle />, { theme: "light" });
+  renderPage(<ThemeToggle />);
 
   await page.getByRole("button", { name: "Theme: Light" }).click();
   await page.getByRole("menuitemradio", { name: "Dark" }).click();

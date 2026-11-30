@@ -9,10 +9,13 @@
 // points (index.ts, client.ts, server.ts, …); prefer that over one giant
 // barrel index.
 //
-// The only thing you should ever need to edit here is MODULES_ROOT.
+// The only things you should ever need to edit here are MODULES_ROOT and BROWSER_TEST_HELPER.
 
 /** Where Modules live, relative to apps/website. One immediate child dir per Module (flat, no nesting). */
 const MODULES_ROOT = "app/modules";
+
+/** The one file outside a Module that its tests may import: the browser test seam (ADR-0003). */
+const BROWSER_TEST_HELPER = "tests/browser/render-page.tsx";
 
 // --- derived patterns (no need to edit) -------------------------------------
 const R = MODULES_ROOT;
@@ -59,7 +62,7 @@ module.exports = {
           "node_modules", // packages
           `^${R}/[^/]+/[^/]+$`, // any Module's entry points
           `^${R}/$1/tests/`, // own tests/ fixtures
-          "^tests/browser/render-page\\.tsx$", // the browser test seam (ADR-0003)
+          `^${BROWSER_TEST_HELPER.replaceAll(".", "\\.")}$`,
         ],
       },
     },

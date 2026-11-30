@@ -25,8 +25,7 @@ export default defineConfig(async () => ({
       // get the full environment, so CLOUDFLARE_ACCOUNT_ID reaches Wrangler in CI.
       "db:migrate:local": { command: "wrangler d1 migrations apply DB --local", cache: false },
       "db:migrate:remote": { command: "wrangler d1 migrations apply DB --remote", cache: false },
-      // The full-app sanity test (ADR-0003). Builds first; a cached build is reused. Never cached
-      // itself: it is a test of the build, not a step that produces one.
+      // The full-app sanity test (ADR-0003). Never cached: it tests a build rather than producing one.
       "test:e2e": { command: "playwright test", dependsOn: ["build"], cache: false },
     },
   },
