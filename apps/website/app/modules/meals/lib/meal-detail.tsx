@@ -16,10 +16,10 @@ export function MealDetail({ meal }: { meal: Meal }) {
       </div>
 
       <div className="grid gap-4 md:grid-cols-[18rem_1fr] md:items-start">
-        {/* Keyed on the Meal so ticks don't carry over when navigating to another Meal. */}
-        <Ingredients key={meal.id} ingredients={meal.ingredients} />
+        {/* Keyed on the Meal so ticks don't carry over when navigating to another Meal; the prefixes keep the two sibling keys distinct. */}
+        <Ingredients key={`ingredients-${meal.id}`} ingredients={meal.ingredients} />
         {meal.recipe ? (
-          <Steps key={meal.id} steps={meal.recipe.steps} />
+          <Steps key={`steps-${meal.id}`} steps={meal.recipe.steps} />
         ) : (
           <p className="rounded-xl border border-dashed bg-card p-4 text-sm text-muted-foreground">
             This Meal doesn't have a Recipe yet.
