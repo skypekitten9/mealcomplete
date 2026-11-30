@@ -12,6 +12,8 @@ A seam is an interface a test drives and observes without reaching inside: one t
 
 Test each behaviour change at the cheapest seam that can observe it, against the real D1 in the Workers pool. If no seam can observe it, the PR names the behaviour and the missing seam, so the gap is recorded instead of hidden.
 
+This rule covers product code: `apps/` and `packages/`. Dev tooling under `scripts/` is exempt.
+
 ## Comments record what the code can't show
 
 A comment gives a reason, a constraint or a gotcha that a reader couldn't work out from the code. Names and types carry the rest, so a function whose name and signature say what it does has no doc comment.
