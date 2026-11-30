@@ -25,7 +25,67 @@ const noArbitraryColor = defineRule({
   },
 });
 
+// `??` is a LogicalExpression too, so it is covered alongside `&&` and `||`.
+function renderedElements(expression) {
+  switch (expression.type) {
+    case "JSXElement":
+      return [expression];
+    case "JSXExpressionContainer":
+      return renderedElements(expression.expression);
+    case "ConditionalExpression":
+      return [
+        ...renderedElements(expression.consequent),
+        ...renderedElements(expression.alternate),
+      ];
+    case "LogicalExpression":
+      return [...renderedElements(expression.left), ...renderedElements(expression.right)];
+    case "ParenthesizedExpression":
+      return renderedElements(expression.expression);
+    default:
+      return [];
+  }
+}
+
+function keyAttribute(element) {
+  return element.openingElement.attributes.find(
+    (attribute) => attribute.type === "JSXAttribute" && attribute.name.name === "key",
+  );
+}
+
+// `react/jsx-key` only compares keys of elements in an array, so siblings written out in JSX slip past it.
+const noDuplicateSiblingKey = defineRule({
+  meta: {
+    messages: {
+      noDuplicateSiblingKey:
+        "Sibling elements share the key `{{key}}`. Give each sibling a distinct key, e.g. by prefixing it.",
+    },
+  },
+  create(context) {
+    const check = (node) => {
+      const seen = new Set();
+      for (const child of node.children) {
+        // The branches of one conditional fill the same slot, so they may share a key with each other.
+        const slotKeys = new Set();
+        for (const element of renderedElements(child)) {
+          const attribute = keyAttribute(element);
+          if (!attribute?.value) continue;
+          const key = context.sourceCode.getText(attribute.value);
+          if (seen.has(key)) {
+            context.report({ node: attribute, messageId: "noDuplicateSiblingKey", data: { key } });
+          }
+          slotKeys.add(key);
+        }
+        for (const key of slotKeys) seen.add(key);
+      }
+    };
+    return { JSXElement: check, JSXFragment: check };
+  },
+});
+
 export default definePlugin({
   meta: { name: "mealcomplete" },
-  rules: { "no-arbitrary-color": noArbitraryColor },
+  rules: {
+    "no-arbitrary-color": noArbitraryColor,
+    "no-duplicate-sibling-key": noDuplicateSiblingKey,
+  },
 });

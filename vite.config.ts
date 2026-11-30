@@ -18,6 +18,7 @@ export default defineConfig({
     rules: {
       "vite-plus/prefer-vite-plus-imports": "error",
       "mealcomplete/no-arbitrary-color": "error",
+      "mealcomplete/no-duplicate-sibling-key": "error",
     },
     options: { typeAware: true, typeCheck: true },
   },
