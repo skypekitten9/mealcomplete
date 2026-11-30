@@ -6,14 +6,11 @@ Every migration must work with the code that's currently live. Production migrat
 
 Split breaking changes across deploys: add the new column in one deploy, and remove the old one in a later deploy. The same goes for renames, type changes and new `NOT NULL` constraints.
 
-## Tests sit at seams
+## Every behaviour has a test at a seam
 
-A seam is the public interface a test observes behaviour through, without reaching inside. This repo has two:
+A seam is an interface a test drives and observes without reaching inside: one the code's callers already use, or one built for substitution, such as an injected dependency. Tests at seams keep passing when the code behind them changes, which is what keeps Modules deep.
 
-- **The Worker's `fetch` handler**, the default. Route behaviour (loaders, actions, cookies, status codes) is tested by sending HTTP requests and asserting on the response, so the tests keep passing when the implementation behind a route changes. A behaviour you check by hand over HTTP belongs in one of these tests.
-- **A module's exported functions**, for logic that doesn't need a request, such as a calculation over a Meal Plan. Test it by calling the function directly, and keep one HTTP test showing the route uses it.
-
-Prefer an existing seam to a new one. A test at any other point (an internal helper, a component on its own, a mocked database) needs a reason neither seam can give.
+Test each behaviour change at the cheapest seam that can observe it, against the real D1 in the Workers pool. If no seam can observe it, the PR names the behaviour and the missing seam, so the gap is recorded instead of hidden.
 
 ## Comments record what the code can't show
 

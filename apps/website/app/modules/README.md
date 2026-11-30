@@ -27,4 +27,4 @@ The `.server` suffix makes React Router fail the build if client code imports th
 3. **Tests through the entry points.** Files in `<name>/tests/` may import any Module's entry points and their own `tests/` fixtures, but never a Module's internals, not even their own. Nothing outside `tests/` may import a fixture.
 4. **No cycles.** No dependency cycles anywhere in `app/`.
 
-Tests in `<name>/tests/**/*.test.ts` run with `vp test` in the same Cloudflare pool as `apps/website/tests/`. Follow "Tests sit at seams" in `CODING_STANDARDS.md`: Module tests are the "module's exported functions" seam, and route behaviour still belongs in the HTTP tests.
+Tests in `<name>/tests/**/*.test.ts` run with `vp test` in the same Cloudflare pool as `apps/website/tests/`. Follow "Every behaviour has a test at a seam" in `CODING_STANDARDS.md`: a Module's entry points are its seam, and route behaviour belongs in the HTTP tests.
