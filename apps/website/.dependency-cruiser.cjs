@@ -49,12 +49,18 @@ module.exports = {
     {
       name: "tests-through-entrypoints",
       comment:
-        "A Module's tests exercise it through its entry points like everyone else: they may import any Module's entry points and their own tests/ fixtures, but never any Module's internals, not even their own.",
+        "A Module's tests exercise it through its entry points like everyone else: they may import any Module's entry points, their own tests/ fixtures and the browser tests' renderPage helper, but nothing else in the repo: never any Module's internals (not even their own) or other app code.",
       severity: "error",
       from: { path: `^${R}/([^/]+)/tests/` }, // a test file, in Module $1
       to: {
-        path: MODULE_INTERNALS,
-        pathNot: `^${R}/$1/tests/`, // own tests/ fixtures → allowed
+        dependencyTypesNot: ["core"],
+        couldNotResolve: false, // export-map subpaths such as vite-plus/test, which aren't repo files
+        pathNot: [
+          "node_modules", // packages
+          `^${R}/[^/]+/[^/]+$`, // any Module's entry points
+          `^${R}/$1/tests/`, // own tests/ fixtures
+          "^tests/browser/render-page\\.tsx$", // the browser test seam (ADR-0003)
+        ],
       },
     },
     {

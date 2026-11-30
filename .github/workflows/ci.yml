@@ -26,7 +26,22 @@ jobs:
           node-version: "24"
           cache: true
       - run: vp check
+      # Keyed on the lockfile, which pins the Playwright version and so the Chromium build.
+      - name: Cache Playwright's Chromium
+        uses: actions/cache@v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+      # --with-deps installs Chromium's system libraries, which the cache doesn't hold, so it runs on
+      # a cache hit too; the browser download is skipped then.
+      - name: Install Chromium
+        working-directory: apps/website
+        run: vp exec playwright install --with-deps chromium
       - run: vp test
+      - name: Build
+        run: vp run website#build
+      - name: Full-app test
+        run: vp run website#test:e2e
 
   deploy:
     name: Deploy to production

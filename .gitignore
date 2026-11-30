@@ -39,3 +39,6 @@ dist-ssr
 .stryker-tmp/
 reports/
 stryker.log
+
+# Vitest browser-mode failure screenshots and attachments
+.vitest/

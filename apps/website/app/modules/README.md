@@ -24,7 +24,14 @@ The `.server` suffix makes React Router fail the build if client code imports th
 
 1. **Entry-point boundary.** Code outside a Module may import only its root files, never anything in its subfolders.
 2. **Intra-module freedom.** A Module's own files import each other freely.
-3. **Tests through the entry points.** Files in `<name>/tests/` may import any Module's entry points and their own `tests/` fixtures, but never a Module's internals, not even their own. Nothing outside `tests/` may import a fixture.
+3. **Tests through the entry points.** Files in `<name>/tests/` may import any Module's entry points, their own `tests/` fixtures and the browser tests' `renderPage` helper, but nothing else in the repo: never a Module's internals, not even their own. Nothing outside `tests/` may import a fixture.
 4. **No cycles.** No dependency cycles anywhere in `app/`.
 
-Tests in `<name>/tests/**/*.test.ts` run with `vp test` in the same Cloudflare pool as `apps/website/tests/`. Follow "Every behaviour has a test at a seam" in `CODING_STANDARDS.md`: a Module's entry points are its seam, and route behaviour belongs in the HTTP tests.
+`vp test` runs a Module's tests in one of two Vitest projects, chosen by the file name:
+
+- **`worker`**: `<name>/tests/**/*.test.ts`, in the same Cloudflare pool and D1 as `apps/website/tests/`.
+- **`browser`**: `<name>/tests/**/*.browser.test.tsx`, in real Chromium (ADR-0003). Render the outermost component the Module exports with `renderPage` from `apps/website/tests/browser/render-page.tsx`, the one file outside its own `tests/` a Module test may import. Type its props from the real loaders through the entry points, such as `ComponentProps<typeof MealDetail>["meal"]`. A `console.error` or `console.warn` fails the test unless it calls `allowConsoleMessages()`.
+
+From `apps/website/`, `vp test --project worker` or `vp test --project browser` runs one project, and `vp test <file>` runs one file.
+
+Follow "Every behaviour has a test at a seam" in `CODING_STANDARDS.md`: a Module's entry points are its seam, and route behaviour belongs in the HTTP tests.
