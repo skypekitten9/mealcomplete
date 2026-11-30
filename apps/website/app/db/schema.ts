@@ -1,11 +1,5 @@
 import { integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 
-// Unused. Kept only until #18 drops it in a later deploy, so the live code still finds it.
-export const statusMessage = sqliteTable("status_message", {
-  id: integer("id").primaryKey(),
-  message: text("message").notNull(),
-});
-
 export const meal = sqliteTable("meal", {
   id: integer("id").primaryKey(),
   name: text("name").notNull(),
