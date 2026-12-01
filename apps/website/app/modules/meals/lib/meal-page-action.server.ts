@@ -4,7 +4,7 @@ import { getDb } from "~/db/client.server";
 import { meal } from "~/db/schema";
 import { redirectWithNotice } from "~/modules/notices/index.server";
 import { parseMealId } from "./find-meal.server";
-import { canChangeVisibility, canDelete, canView, type Viewer } from "./permissions";
+import { canChangeVisibility, canDelete, canView, isOwner, type Viewer } from "./permissions";
 
 const notFound = () => new Response("Not Found", { status: 404 });
 const forbidden = () => new Response("Forbidden", { status: 403 });
@@ -35,15 +35,25 @@ export async function mealPageAction(
     case "make-public":
     case "make-private": {
       const visibility = intent === "make-public" ? "public" : "private";
-      if (!canChangeVisibility(viewer, target)) throw forbidden();
+      if (!canChangeVisibility(viewer, target, visibility)) throw forbidden();
       await db.update(meal).set({ visibility }).where(eq(meal.id, id));
-      return redirectWithNotice(`/meals/${id}`, `"${target.name}" is now ${visibility}.`);
+      // An Admin who makes someone else's Meal private can no longer see it.
+      const stillVisible = canView(viewer, { ...target, visibility });
+      return redirectWithNotice(
+        stillVisible ? `/meals/${id}` : "/meals",
+        `"${target.name}" is now ${visibility}.`,
+      );
     }
     case "delete": {
       if (!canDelete(viewer, target)) throw forbidden();
       // Ingredients and Steps cascade from the Meal.
       await db.delete(meal).where(eq(meal.id, id));
-      return redirectWithNotice("/meals", `Deleted "${target.name}" permanently.`);
+      return redirectWithNotice(
+        "/meals",
+        isOwner(viewer, target)
+          ? `Deleted "${target.name}" permanently.`
+          : `Removed "${target.name}".`,
+      );
     }
     default:
       return data({ error: "Unknown intent" }, { status: 400 });
