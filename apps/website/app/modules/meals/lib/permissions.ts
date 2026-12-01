@@ -26,3 +26,24 @@ export function canEdit(viewer: Viewer, target: MealAccess) {
 export function isOwner(viewer: Viewer, target: Pick<MealAccess, "createdBy">) {
   return viewer !== null && target.createdBy === viewer.id;
 }
+
+// Owner-only so far. Admin powers (#48) widen these two: an Admin may delete a public Meal, and
+// make a User's public Meal private, but never a Built-in Meal and never make anything public.
+export function canDelete(viewer: Viewer, target: MealAccess) {
+  return isOwner(viewer, target);
+}
+
+// #48 adds the target visibility as a parameter, since an Admin may only make a Meal private.
+export function canChangeVisibility(viewer: Viewer, target: MealAccess) {
+  return isOwner(viewer, target);
+}
+
+/** What the Meal page offers this viewer, so the UI never derives permissions itself. */
+export function mealPermissions(viewer: Viewer, target: MealAccess) {
+  const other: MealAccess["visibility"] = target.visibility === "public" ? "private" : "public";
+  return {
+    edit: canEdit(viewer, target),
+    changeVisibilityTo: canChangeVisibility(viewer, target) ? other : null,
+    delete: canDelete(viewer, target),
+  };
+}
