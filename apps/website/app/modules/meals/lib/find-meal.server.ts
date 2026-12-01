@@ -1,7 +1,9 @@
 import { asc, eq } from "drizzle-orm";
 import type { RouterContextProvider } from "react-router";
 import { getDb } from "~/db/client.server";
-import { ingredient, meal, step } from "~/db/schema";
+import { ingredient, meal, step, user } from "~/db/schema";
+import { creatorFor } from "./creator";
+import { canView, type Viewer } from "./permissions";
 import { hasRecipe } from "./recipe";
 
 export type Meal = NonNullable<Awaited<ReturnType<typeof findMeal>>>;
@@ -11,17 +13,31 @@ function parseMealId(param: string) {
   return /^\d+$/.test(param) && Number.isSafeInteger(id) ? id : null;
 }
 
-/** Takes the raw `:id` route param; returns null both for a malformed id and a missing Meal. */
-export async function findMeal(context: Readonly<RouterContextProvider>, idParam: string) {
+/**
+ * Takes the raw `:id` route param. Returns null alike for a malformed id, a missing Meal and a
+ * Meal the viewer may not see, so a private Meal's existence isn't revealed.
+ */
+export async function findMeal(
+  context: Readonly<RouterContextProvider>,
+  viewer: Viewer,
+  idParam: string,
+) {
   const id = parseMealId(idParam);
   if (id === null) return null;
 
   const db = getDb(context);
   const [mealRow] = await db
-    .select({ name: meal.name, description: meal.description })
+    .select({
+      name: meal.name,
+      description: meal.description,
+      createdBy: meal.createdBy,
+      visibility: meal.visibility,
+      creatorUsername: user.username,
+    })
     .from(meal)
+    .leftJoin(user, eq(user.id, meal.createdBy))
     .where(eq(meal.id, id));
-  if (!mealRow) return null;
+  if (!mealRow || !canView(viewer, mealRow)) return null;
 
   const [ingredients, steps] = await Promise.all([
     db
@@ -40,6 +56,8 @@ export async function findMeal(context: Readonly<RouterContextProvider>, idParam
     id,
     name: mealRow.name,
     description: mealRow.description,
+    creator: creatorFor(viewer, mealRow),
+    visibility: mealRow.visibility,
     ingredients: ingredients.map((row) => row.text),
     recipe: hasRecipe(steps.length) ? { steps: steps.map((row) => row.text) } : null,
   };

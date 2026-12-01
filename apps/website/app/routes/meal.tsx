@@ -1,9 +1,10 @@
+import { getUser } from "../modules/auth/index.server";
 import { MealDetail } from "../modules/meals";
 import { findMeal } from "../modules/meals/index.server";
 import type { Route } from "./+types/meal";
 
 export async function loader({ params, context }: Route.LoaderArgs) {
-  const meal = await findMeal(context, params.id);
+  const meal = await findMeal(context, getUser(context), params.id);
   if (!meal) throw new Response("Not Found", { status: 404 });
   return meal;
 }
