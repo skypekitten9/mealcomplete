@@ -3,6 +3,7 @@ import type { RouterContextProvider } from "react-router";
 import { getDb } from "~/db/client.server";
 import { ingredient, meal, step, user } from "~/db/schema";
 import { creatorFor } from "./creator";
+import { countOwnedMeals } from "./owned-meal-count.server";
 import type { MealListQuery, MealListTab } from "./meal-list-query";
 import { viewableBy, type Viewer } from "./permissions";
 import { hasRecipe } from "./recipe";
@@ -80,11 +81,6 @@ export async function listMeals(
   return {
     tab: query.tab,
     meals,
-    myMealCount: viewer ? await countMealsOwnedBy(db, viewer.id) : null,
+    myMealCount: viewer ? await countOwnedMeals(context, viewer) : null,
   };
-}
-
-async function countMealsOwnedBy(db: ReturnType<typeof getDb>, userId: string) {
-  const [row] = await db.select({ count: count() }).from(meal).where(eq(meal.createdBy, userId));
-  return row?.count ?? 0;
 }
