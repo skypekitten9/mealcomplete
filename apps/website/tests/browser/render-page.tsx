@@ -21,7 +21,7 @@ export function unmountPages() {
  */
 export function renderPage(element: ReactElement) {
   let current = element;
-  let rootData: RootLoaderData = { theme: "light" };
+  let rootData: RootLoaderData = { theme: "light", account: { kind: "unavailable" } };
   const listeners = new Set<() => void>();
 
   function subscribe(listener: () => void) {

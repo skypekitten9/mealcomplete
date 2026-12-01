@@ -36,6 +36,13 @@
       "when": 1796064332242,
       "tag": "0004_drop_status_message",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1796165559066,
+      "tag": "0005_create_user",
+      "breakpoints": true
     }
   ]
 }
