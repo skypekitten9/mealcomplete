@@ -7,7 +7,10 @@ export function request(path: string, init?: RequestInit) {
   return exports.default.fetch(`${origin}${path}`, { redirect: "manual", ...init });
 }
 
-export function postForm(path: string, fields: Record<string, string>, init?: RequestInit) {
+/** Form fields; pass URLSearchParams to repeat a field, as the rows of a list do. */
+export type FormFields = Record<string, string> | URLSearchParams;
+
+export function postForm(path: string, fields: FormFields, init?: RequestInit) {
   return request(path, { ...init, method: "POST", body: new URLSearchParams(fields) });
 }
 
@@ -23,7 +26,7 @@ export class Browser {
     return response;
   }
 
-  postForm(path: string, fields: Record<string, string>) {
+  postForm(path: string, fields: FormFields) {
     return this.request(path, { method: "POST", body: new URLSearchParams(fields) });
   }
 

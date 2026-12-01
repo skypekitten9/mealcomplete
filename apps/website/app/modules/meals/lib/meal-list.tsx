@@ -1,4 +1,5 @@
 import { Badge } from "@workspace/ui/components/badge";
+import { Button } from "@workspace/ui/components/button";
 import {
   Card,
   CardContent,
@@ -6,6 +7,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@workspace/ui/components/card";
+import { PlusIcon } from "lucide-react";
 import { Link } from "react-router";
 import { ByLine } from "./by-line";
 import type { MealSummary } from "./list-meals.server";
@@ -14,7 +16,14 @@ import { MealsLayout } from "./meals-layout";
 export function MealList({ meals }: { meals: MealSummary[] }) {
   return (
     <MealsLayout>
-      <h1 className="font-heading text-3xl font-semibold">Meals</h1>
+      <div className="flex items-center justify-between gap-4">
+        <h1 className="font-heading text-3xl font-semibold">Meals</h1>
+        {/* Shown to visitors too: the New Meal page sends them to sign in and back. */}
+        <Button render={<Link to="/meals/new" />} nativeButton={false}>
+          <PlusIcon data-icon="inline-start" />
+          New Meal
+        </Button>
+      </div>
       <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {meals.map((summary) => (
           <li key={summary.id}>
