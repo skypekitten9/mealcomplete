@@ -47,16 +47,22 @@ describe("fake sign-in", () => {
     expect(response.headers.get("Set-Cookie")).toMatch(/HttpOnly/i);
   });
 
-  it.each(["https://evil.example/", "//evil.example/", "/\\evil.example/", "meals", ""])(
-    "falls back to the home page for the return path %j",
-    async (returnTo) => {
-      const response = await postForm(`/sign-in?returnTo=${encodeURIComponent(returnTo)}`, {
-        email: "anna@example.com",
-      });
+  it.each([
+    "https://evil.example/",
+    "//evil.example/",
+    "/\\evil.example/",
+    "/.//evil.example/",
+    "/a/..//evil.example/",
+    "/./\\evil.example/",
+    "meals",
+    "",
+  ])("falls back to the home page for the return path %j", async (returnTo) => {
+    const response = await postForm(`/sign-in?returnTo=${encodeURIComponent(returnTo)}`, {
+      email: "anna@example.com",
+    });
 
-      expect(expectRedirect(response)).toBe("/");
-    },
-  );
+    expect(expectRedirect(response)).toBe("/");
+  });
 
   it("gives the same email the same User", async () => {
     await signUp("anna@example.com", "Anna");
@@ -204,13 +210,16 @@ describe("Username step", () => {
     expect((await browser.request("/meals/3")).status).toBe(200);
   });
 
-  it("refuses an off-site return path", async () => {
-    const browser = await signIn("new@example.com");
+  it.each(["https://evil.example/", "/.//evil.example/", "/a/..//evil.example/"])(
+    "refuses the off-site return path %j",
+    async (returnTo) => {
+      const browser = await signIn("new@example.com");
 
-    const response = await chooseUsername(browser, "Anna", "https://evil.example/");
+      const response = await chooseUsername(browser, "Anna", returnTo);
 
-    expect(expectRedirect(response)).toBe("/");
-  });
+      expect(expectRedirect(response)).toBe("/");
+    },
+  );
 
   it("shows the Username as typed, linking to settings", async () => {
     const browser = await signIn("new@example.com");

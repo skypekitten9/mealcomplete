@@ -6,7 +6,10 @@ export function safeReturnPath(value: unknown): string {
   try {
     const url = new URL(value, base);
     if (url.origin !== base) return "/";
-    return `${url.pathname}${url.search}${url.hash}`;
+    const path = `${url.pathname}${url.search}${url.hash}`;
+    // Dot segments collapse after the origin check, so "/.//evil.example" comes out as
+    // "//evil.example": a protocol-relative URL that browsers follow off-site.
+    return /^\/[/\\]/.test(path) ? "/" : path;
   } catch {
     return "/";
   }
