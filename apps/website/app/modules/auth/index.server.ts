@@ -7,3 +7,4 @@ export {
   type User,
 } from "./lib/session.server";
 export { chooseUsername, usernameStep } from "./lib/username-step.server";
+export { deleteAccount } from "./lib/delete-account.server";

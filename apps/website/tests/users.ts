@@ -33,3 +33,13 @@ export async function makeAdmin(email: string) {
     .bind(`user_fake_${email}`)
     .run();
 }
+
+/** Submits the settings page's Change Username form. */
+export function changeUsername(browser: Browser, username: string) {
+  return browser.postForm("/settings", { intent: "change-username", username });
+}
+
+/** Submits the settings page's Delete account form, typing `confirmation` as the Username. */
+export function deleteAccount(browser: Browser, confirmation: string) {
+  return browser.postForm("/settings", { intent: "delete-account", confirmation });
+}
