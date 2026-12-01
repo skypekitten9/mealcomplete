@@ -1,16 +1,27 @@
-import { asc, count, eq, sql } from "drizzle-orm";
+import { and, asc, count, eq, type SQL, sql } from "drizzle-orm";
 import type { RouterContextProvider } from "react-router";
 import { getDb } from "~/db/client.server";
 import { ingredient, meal, step, user } from "~/db/schema";
 import { creatorFor } from "./creator";
+import type { MealListQuery, MealListTab } from "./meal-list-query";
 import { viewableBy, type Viewer } from "./permissions";
 import { hasRecipe } from "./recipe";
 
 const PREVIEW_SIZE = 3;
 
-export type MealSummary = Awaited<ReturnType<typeof listMeals>>[number];
+function inTab(viewer: Viewer, tab: MealListTab): SQL {
+  if (tab === "all") return eq(meal.visibility, "public");
+  return viewer ? eq(meal.createdBy, viewer.id) : sql`0`;
+}
 
-export async function listMeals(context: Readonly<RouterContextProvider>, viewer: Viewer) {
+export type MealListing = Awaited<ReturnType<typeof listMeals>>;
+export type MealSummary = MealListing["meals"][number];
+
+export async function listMeals(
+  context: Readonly<RouterContextProvider>,
+  viewer: Viewer,
+  query: MealListQuery,
+) {
   const db = getDb(context);
   const ingredientCount = db
     .select({ mealId: ingredient.mealId, count: count().as("ingredient_count") })
@@ -38,7 +49,7 @@ export async function listMeals(context: Readonly<RouterContextProvider>, viewer
     .leftJoin(user, eq(user.id, meal.createdBy))
     .leftJoin(ingredientCount, eq(ingredientCount.mealId, meal.id))
     .leftJoin(stepCount, eq(stepCount.mealId, meal.id))
-    .where(viewableBy(viewer))
+    .where(and(viewableBy(viewer), inTab(viewer, query.tab)))
     .orderBy(asc(meal.name));
 
   const ranked = db
@@ -57,7 +68,7 @@ export async function listMeals(context: Readonly<RouterContextProvider>, viewer
     .where(sql`${ranked.rank} <= ${PREVIEW_SIZE}`)
     .orderBy(ranked.mealId, sql`${ranked.rank}`);
 
-  return rows.map(({ createdBy, creatorUsername, ...summary }) => ({
+  const meals = rows.map(({ createdBy, creatorUsername, ...summary }) => ({
     ...summary,
     creator: creatorFor(viewer, { createdBy, creatorUsername }),
     hasRecipe: hasRecipe(summary.stepCount),
@@ -65,4 +76,15 @@ export async function listMeals(context: Readonly<RouterContextProvider>, viewer
       .filter(({ mealId }) => mealId === summary.id)
       .map(({ text }) => text),
   }));
+
+  return {
+    tab: query.tab,
+    meals,
+    myMealCount: viewer ? await countMealsOwnedBy(db, viewer.id) : null,
+  };
+}
+
+async function countMealsOwnedBy(db: ReturnType<typeof getDb>, userId: string) {
+  const [row] = await db.select({ count: count() }).from(meal).where(eq(meal.createdBy, userId));
+  return row?.count ?? 0;
 }

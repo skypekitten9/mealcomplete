@@ -24,6 +24,7 @@
     "react-router": "catalog:"
   },
   "devDependencies": {
+    "@base-ui/react": "catalog:",
     "@cloudflare/vite-plugin": "catalog:",
     "@cloudflare/vitest-plugin": "catalog:",
     "@playwright/test": "catalog:",
