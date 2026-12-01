@@ -71,7 +71,8 @@ export default defineConfig(async ({ command, isPreview }) => ({
           // their modules one by one on the first request, which pushes the root route past the
           // timeout. Off under Stryker (`vp run test:mutation`): its sandbox never matches the cached
           // pre-bundle, so Vite re-optimizes mid-run, and the reload hangs requests. Mutants then
-          // read as Timeout (counted as killed), hiding survivors.
+          // read as Timeout (counted as killed), hiding survivors. `@base-ui/react` is a website
+          // devDependency only so this glob resolves from here; without it nothing is pre-bundled.
           deps: {
             optimizer: {
               ssr: {

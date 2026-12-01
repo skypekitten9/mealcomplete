@@ -73,10 +73,10 @@ describe("a private Meal", () => {
     return { anna, id };
   }
 
-  it("is listed and opens for its owner", async () => {
+  it("is listed in My Meals and opens for its owner", async () => {
     const { anna, id } = await annasPrivateMeal();
 
-    expect(await (await anna.request("/meals")).text()).toContain("Secret stew");
+    expect(await (await anna.request("/meals?tab=mine")).text()).toContain("Secret stew");
     const page = await anna.request(`/meals/${id}`);
     expect(page.status).toBe(200);
     expect(await page.text()).toContain("Secret stew");
