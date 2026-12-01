@@ -5,23 +5,33 @@ import {
   Outlet,
   Scripts,
   ScrollRestoration,
+  useRouteLoaderData,
 } from "react-router";
 import type { Route } from "./+types/root";
 import "./app.css";
 import { createAuthMiddleware, getAccount } from "./modules/auth/index.server";
+import { Notices } from "./modules/notices";
+import { getNotice, noticeMiddleware } from "./modules/notices/index.server";
 import { systemThemeScript, useDocumentTheme } from "./modules/theme";
 import { getTheme } from "./modules/theme/index.server";
 
 export const middleware: Route.MiddlewareFunction[] = [
   createAuthMiddleware({ ungatedPatterns: ["/health", "/theme"] }),
+  noticeMiddleware,
 ];
 
 export async function loader({ request, context }: Route.LoaderArgs) {
-  return { theme: await getTheme(request), account: getAccount(context) };
+  return {
+    theme: await getTheme(request),
+    account: getAccount(context),
+    notice: getNotice(context),
+  };
 }
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const theme = useDocumentTheme();
+  // Undefined when an error page renders without the root loader's data.
+  const notice = useRouteLoaderData<typeof loader>("root")?.notice ?? null;
   return (
     // The head script may add the `dark` class before hydration when the theme is "system".
     <html
@@ -39,6 +49,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
       </head>
       <body>
         {children}
+        <Notices notice={notice} theme={theme} />
         <ScrollRestoration />
         <Scripts />
       </body>
