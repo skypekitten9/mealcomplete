@@ -3,12 +3,12 @@ import type { RouterContextProvider } from "react-router";
 import { getDb } from "~/db/client.server";
 import { ingredient, meal, step, user } from "~/db/schema";
 import { creatorFor } from "./creator";
-import { canView, type Viewer } from "./permissions";
+import { canView, mealPermissions, type Viewer } from "./permissions";
 import { hasRecipe } from "./recipe";
 
 export type Meal = NonNullable<Awaited<ReturnType<typeof findMeal>>>;
 
-function parseMealId(param: string) {
+export function parseMealId(param: string) {
   const id = Number(param);
   return /^\d+$/.test(param) && Number.isSafeInteger(id) ? id : null;
 }
@@ -58,6 +58,8 @@ export async function findMeal(
     description: mealRow.description,
     creator: creatorFor(viewer, mealRow),
     visibility: mealRow.visibility,
+    // What the viewer may do, so the page never derives permissions on its own.
+    can: mealPermissions(viewer, mealRow),
     ingredients: ingredients.map((row) => row.text),
     recipe: hasRecipe(steps.length) ? { steps: steps.map((row) => row.text) } : null,
   };
