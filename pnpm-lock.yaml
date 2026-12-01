@@ -198,6 +198,9 @@ catalogs:
     '@fontsource-variable/nunito-sans':
       specifier: ^5.3.0
       version: 5.3.0
+    '@hiseb/confetti':
+      specifier: ^2.2.0
+      version: 2.2.0
     '@playwright/test':
       specifier: ^1.65.1
       version: 1.65.1
@@ -329,6 +332,9 @@ importers:
 
   apps/website:
     dependencies:
+      '@hiseb/confetti':
+        specifier: 'catalog:'
+        version: 2.2.0
       '@workspace/ui':
         specifier: workspace:*
         version: link:../../packages/ui
@@ -1418,6 +1424,9 @@ packages:
 
   '@fontsource-variable/nunito-sans@5.3.0':
     resolution: {integrity: sha512-Vk1PSfckNDwgw2yGcsvJP3o/0zEW8Rp6KzbD8Ql/6iRHQshnhhAjt+cSIfAUyp5vQuSlleGHFW2LfYaaex0diw==}
+
+  '@hiseb/confetti@2.2.0':
+    resolution: {integrity: sha512-iCcTe2AS2Mnj7f2BGPnOetjnX+Qs1jgnKU0GSYyQHFB42psio0EpgxmPXOXf2wcCGBH/W+1G2Ecl4hcbsin1Kg==}
 
   '@img/colour@1.1.0':
     resolution: {integrity: sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ==}
@@ -5408,6 +5417,8 @@ snapshots:
   '@floating-ui/utils@0.2.12': {}
 
   '@fontsource-variable/nunito-sans@5.3.0': {}
+
+  '@hiseb/confetti@2.2.0': {}
 
   '@img/colour@1.1.0': {}
 

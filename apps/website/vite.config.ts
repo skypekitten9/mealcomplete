@@ -83,6 +83,7 @@ export default defineConfig(async () => ({
             "react-router",
             "lucide-react",
             "@base-ui/react/*",
+            "@hiseb/confetti",
           ],
         },
         test: {

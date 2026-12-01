@@ -9,6 +9,7 @@ import {
 import { Separator } from "@workspace/ui/components/separator";
 import { ArrowRightIcon, LeafIcon } from "lucide-react";
 import { Link } from "react-router";
+import { CelebrateButton } from "../modules/celebrate";
 import { ThemeToggle } from "../modules/theme";
 import type { Route } from "./+types/home";
 
@@ -26,7 +27,10 @@ export default function Home() {
               <LeafIcon className="size-5" />
               <span className="text-sm font-medium">Mealcomplete</span>
             </div>
-            <ThemeToggle />
+            <div className="flex items-center gap-1">
+              <CelebrateButton />
+              <ThemeToggle />
+            </div>
           </div>
           <CardTitle className="font-heading text-2xl">
             Plan meals that cover everything you need
