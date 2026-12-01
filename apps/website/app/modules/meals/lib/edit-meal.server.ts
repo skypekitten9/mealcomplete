@@ -36,7 +36,9 @@ export async function findMealToEdit(
     steps: found.recipe?.steps ?? [],
     visibility: found.visibility,
   };
-  return { id: found.id, name: found.name, values };
+  // Only an Admin can edit a Meal that isn't theirs.
+  const asAdmin = found.creator.kind !== "you";
+  return { id: found.id, name: found.name, values, asAdmin };
 }
 
 /**
@@ -49,10 +51,14 @@ export async function saveMeal(
   idParam: string,
   request: Request,
 ) {
-  const { id } = await findEditableMeal(context, editor, idParam);
+  const found = await findEditableMeal(context, editor, idParam);
+  const { id } = found;
   const result = validateMealForm(readMealForm(await request.formData()));
   if (!result.ok) return data({ errors: result.errors, values: result.values }, { status: 400 });
-  const { name, description, ingredients, steps, visibility } = result.meal;
+  const { name, description, ingredients, steps } = result.meal;
+  // An Admin editing someone else's Meal never changes who can see it, whatever the request says:
+  // that would let them make a Built-in Meal private or make anything public.
+  const visibility = found.creator.kind === "you" ? result.meal.visibility : found.visibility;
 
   const db = getDb(context);
   // json_each keeps each list to one bound parameter, under D1's limit of 100 per statement.
