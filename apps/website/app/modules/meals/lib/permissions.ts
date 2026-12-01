@@ -18,6 +18,11 @@ export function viewableBy(viewer: Viewer): SQL | undefined {
   return viewer ? or(isPublic, eq(meal.createdBy, viewer.id)) : isPublic;
 }
 
+// Admins on public Meals join in with #48; until then only the owner may edit.
+export function canEdit(viewer: Viewer, target: MealAccess) {
+  return isOwner(viewer, target);
+}
+
 export function isOwner(viewer: Viewer, target: Pick<MealAccess, "createdBy">) {
   return viewer !== null && target.createdBy === viewer.id;
 }

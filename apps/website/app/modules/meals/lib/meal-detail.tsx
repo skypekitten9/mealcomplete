@@ -6,6 +6,7 @@ import { CheckIcon } from "lucide-react";
 import { useState } from "react";
 import { ByLine } from "./by-line";
 import type { Meal } from "./find-meal.server";
+import { MealToolbar } from "./meal-toolbar";
 import { MealsLayout } from "./meals-layout";
 import { VisibilityBadge } from "./visibility-badge";
 
@@ -13,6 +14,7 @@ export function MealDetail({ meal }: { meal: Meal }) {
   return (
     <MealsLayout mealName={meal.name}>
       <div className="mb-6">
+        <MealToolbar meal={meal} />
         <h1 className="font-heading text-3xl font-semibold">{meal.name}</h1>
         {meal.description && <p className="mt-1 text-muted-foreground">{meal.description}</p>}
         <p className="mt-2 flex items-center gap-2">
