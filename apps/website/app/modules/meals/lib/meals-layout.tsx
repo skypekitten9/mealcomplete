@@ -9,6 +9,7 @@ import {
 import { LeafIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { Link } from "react-router";
+import { AccountControl } from "~/modules/auth";
 import { ThemeToggle } from "~/modules/theme";
 
 export function MealsLayout({ mealName, children }: { mealName?: string; children: ReactNode }) {
@@ -49,7 +50,10 @@ function PageHeader({ mealName }: { mealName?: string }) {
           )}
         </BreadcrumbList>
       </Breadcrumb>
-      <ThemeToggle />
+      <div className="flex items-center gap-1">
+        <ThemeToggle />
+        <AccountControl />
+      </div>
     </header>
   );
 }

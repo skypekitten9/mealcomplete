@@ -11,14 +11,22 @@ const strykerWorker = process.env.STRYKER_MUTATOR_WORKER;
 
 const browserTests = "app/modules/*/tests/**/*.browser.test.tsx";
 
-export default defineConfig(async () => ({
+export default defineConfig(async ({ command, isPreview }) => ({
   // Resolves the `~/*` alias that shadcn components added to this app import from.
   resolve: { tsconfigPaths: true },
   // Under Vitest each project brings its own plugins: the browser project must not load the Workers
   // plugin or React Router's, which expect to build the whole app.
   plugins: process.env.VITEST
     ? []
-    : [cloudflare({ viteEnvironment: { name: "ssr" } }), tailwindcss(), reactRouter()],
+    : [
+        cloudflare({
+          viteEnvironment: { name: "ssr" },
+          // The fake sign-in for `vp dev` only. A build never gets it, so production can't either.
+          config: command === "serve" && !isPreview ? { vars: { AUTH: "fake" } } : undefined,
+        }),
+        tailwindcss(),
+        reactRouter(),
+      ],
   run: {
     tasks: {
       // Never cached: a cache hit would skip applying migrations to a database. Uncached tasks also
@@ -42,7 +50,10 @@ export default defineConfig(async () => ({
           cloudflareTest({
             wrangler: { configPath: `${root}/wrangler.jsonc` },
             miniflare: {
-              bindings: { TEST_MIGRATIONS: await readD1Migrations(`${root}/migrations`) },
+              bindings: {
+                TEST_MIGRATIONS: await readD1Migrations(`${root}/migrations`),
+                AUTH: "fake",
+              },
             },
           }),
           tailwindcss(),

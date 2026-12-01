@@ -4,6 +4,11 @@ export default [
   index("routes/home.tsx"),
   route("meals", "routes/meals.tsx"),
   route("meals/:id", "routes/meal.tsx"),
+  route("sign-in", "routes/sign-in.tsx"),
+  route("callback", "routes/callback.ts"),
+  route("sign-out", "routes/sign-out.ts"),
+  route("choose-username", "routes/choose-username.tsx"),
+  route("settings", "routes/settings.tsx"),
   route("health", "routes/health.ts"),
   route("theme", "routes/theme.ts"),
 ] satisfies RouteConfig;
