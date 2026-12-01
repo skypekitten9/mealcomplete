@@ -43,6 +43,13 @@
       "when": 1796165559066,
       "tag": "0005_create_user",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1796166151838,
+      "tag": "0006_meal_owner_visibility",
+      "breakpoints": true
     }
   ]
 }

@@ -68,6 +68,14 @@ describe("Meal list", () => {
     expect(html).toContain("4 Ingredients · 0 Steps");
     expect(html).toContain('href="/meals/1"');
   });
+
+  it("shows a breadcrumb reading Mealcomplete / Meals", async () => {
+    const html = await (await request("/meals")).text();
+
+    const breadcrumb = html.match(/<nav aria-label="breadcrumb".*?<\/nav>/s)?.[0] ?? "";
+    expect(linkText(breadcrumb, "/")).toBe("Mealcomplete");
+    expect(breadcrumb.replace(/<[^>]*>/g, "")).toMatch(/^\s*Mealcomplete\s*Meals\s*$/);
+  });
 });
 
 describe("Meal page", () => {
@@ -103,8 +111,8 @@ describe("Meal page", () => {
 
     const breadcrumb = html.match(/<nav aria-label="breadcrumb".*?<\/nav>/s)?.[0] ?? "";
     expect(linkText(breadcrumb, "/")).toBe("Mealcomplete");
-    expect(linkText(breadcrumb, "/meals")).toBe("All Meals");
-    expectInOrder(breadcrumb, ["Mealcomplete", "All Meals", "Spaghetti bolognese"]);
+    expect(linkText(breadcrumb, "/meals")).toBe("Meals");
+    expectInOrder(breadcrumb, ["Mealcomplete", "Meals", "Spaghetti bolognese"]);
   });
 
   it("says when a Meal doesn't have a Recipe yet", async () => {
