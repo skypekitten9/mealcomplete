@@ -12,7 +12,13 @@ const porridge: Meal = {
   description: null,
   creator: { kind: "built-in" },
   visibility: "public",
-  can: { edit: false, changeVisibilityTo: null, delete: false, adminBanner: null },
+  can: {
+    edit: false,
+    changeVisibilityTo: null,
+    delete: false,
+    adminBanner: null,
+    seeVisibility: false,
+  },
   ingredients: ["50 g oats", "300 ml milk"],
   recipe: { steps: ["Bring the oats and milk to the boil.", "Simmer for 5 minutes."] },
 };
@@ -23,7 +29,13 @@ const omelette: Meal = {
   description: null,
   creator: { kind: "built-in" },
   visibility: "public",
-  can: { edit: false, changeVisibilityTo: null, delete: false, adminBanner: null },
+  can: {
+    edit: false,
+    changeVisibilityTo: null,
+    delete: false,
+    adminBanner: null,
+    seeVisibility: false,
+  },
   ingredients: ["3 eggs", "Knob of butter"],
   recipe: { steps: ["Beat the eggs.", "Cook them in the butter."] },
 };

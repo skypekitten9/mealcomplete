@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 import { Browser, expectRedirect, postForm, request } from "./http";
-import { chooseUsername, makeAdmin, signIn, signUp } from "./users";
+import { chooseUsername, signIn, signUp } from "./users";
 
 function accountLink(html: string) {
   const link = html.match(/<a([^>]*data-account[^>]*)>(.*?)<\/a>/s);
@@ -158,16 +158,6 @@ describe("settings", () => {
     const html = await response.text();
     expect(html).toContain("Anna");
     expect(html).toMatch(/<form[^>]*action="\/sign-out"/);
-    expect(html).not.toContain(">Admin<");
-  });
-
-  it("says when the User is an Admin", async () => {
-    const browser = await signUp("anna@example.com", "Anna");
-    await makeAdmin("anna@example.com");
-
-    const html = await (await browser.request("/settings")).text();
-
-    expect(html).toContain(">Admin<");
   });
 
   it("signs the User out, clearing the session", async () => {

@@ -19,8 +19,7 @@ export function MealDetail({ meal }: { meal: Meal }) {
         {meal.description && <p className="mt-1 text-muted-foreground">{meal.description}</p>}
         <p className="mt-2 flex items-center gap-2">
           <ByLine creator={meal.creator} />
-          {/* Only the owner is told who can see their Meal; everyone else only sees public ones. */}
-          {meal.creator.kind === "you" && <VisibilityBadge visibility={meal.visibility} />}
+          {meal.can.seeVisibility && <VisibilityBadge visibility={meal.visibility} />}
         </p>
       </div>
 

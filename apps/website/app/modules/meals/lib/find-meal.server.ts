@@ -17,7 +17,7 @@ export function parseMealId(param: string) {
  * Takes the raw `:id` route param. Returns null alike for a malformed id, a missing Meal and a
  * Meal the viewer may not see, so a private Meal's existence isn't revealed.
  */
-export async function findMeal(
+export async function findMealRow(
   context: Readonly<RouterContextProvider>,
   viewer: Viewer,
   idParam: string,
@@ -25,9 +25,9 @@ export async function findMeal(
   const id = parseMealId(idParam);
   if (id === null) return null;
 
-  const db = getDb(context);
-  const [mealRow] = await db
+  const [mealRow] = await getDb(context)
     .select({
+      id: meal.id,
       name: meal.name,
       description: meal.description,
       createdBy: meal.createdBy,
@@ -37,8 +37,31 @@ export async function findMeal(
     .from(meal)
     .leftJoin(user, eq(user.id, meal.createdBy))
     .where(eq(meal.id, id));
-  if (!mealRow || !canView(viewer, mealRow)) return null;
+  return mealRow && canView(viewer, mealRow) ? mealRow : null;
+}
 
+// Changing a Meal the viewer can't see is 404, like a missing one; changing one they see but may
+// not change is 403.
+export function orNotFound<T>(found: T | null): T {
+  if (found === null) throw new Response("Not Found", { status: 404 });
+  return found;
+}
+
+export function allowedOrForbidden(allowed: boolean) {
+  if (!allowed) throw new Response("Forbidden", { status: 403 });
+}
+
+/** Like findMealRow, with the creator, ingredients, recipe and what the viewer may do. */
+export async function findMeal(
+  context: Readonly<RouterContextProvider>,
+  viewer: Viewer,
+  idParam: string,
+) {
+  const mealRow = await findMealRow(context, viewer, idParam);
+  if (!mealRow) return null;
+  const { id } = mealRow;
+
+  const db = getDb(context);
   const [ingredients, steps] = await Promise.all([
     db
       .select({ text: ingredient.text })

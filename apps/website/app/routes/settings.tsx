@@ -9,8 +9,7 @@ export function meta(): Route.MetaDescriptors {
 
 export async function loader({ context }: Route.LoaderArgs) {
   const user = requireUser(context);
-  const { username, isAdmin } = user;
-  return { username, isAdmin, mealCount: await countOwnedMeals(context, user) };
+  return { username: user.username, mealCount: await countOwnedMeals(context, user) };
 }
 
 export async function action({ context, request }: Route.ActionArgs) {

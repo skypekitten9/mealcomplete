@@ -1,4 +1,3 @@
-import { Badge } from "@workspace/ui/components/badge";
 import { Button } from "@workspace/ui/components/button";
 import {
   Field,
@@ -19,20 +18,12 @@ export function SettingsPage({
   rejected,
   deletionRefused,
 }: {
-  user: { username: string; isAdmin: boolean; mealCount: number };
+  user: { username: string; mealCount: number };
   rejected?: { reason: UsernameRejection; username: string };
   deletionRefused?: DeletionRefusal;
 }) {
   return (
-    <AuthPage
-      title="Settings"
-      description={
-        <span className="flex items-center gap-2">
-          Signed in as {user.username}
-          {user.isAdmin && <Badge variant="secondary">Admin</Badge>}
-        </span>
-      }
-    >
+    <AuthPage title="Settings" description={`Signed in as ${user.username}`}>
       <Form method="post">
         <FieldGroup>
           <Field data-invalid={rejected ? true : undefined}>
