@@ -27,10 +27,21 @@ export function isOwner(viewer: Viewer, target: Pick<MealAccess, "createdBy">) {
   return viewer !== null && target.createdBy === viewer.id;
 }
 
+export function canDelete(viewer: Viewer, target: MealAccess) {
+  return isOwner(viewer, target);
+}
+
+export function canChangeVisibility(viewer: Viewer, target: MealAccess) {
+  return isOwner(viewer, target);
+}
+
 /** What the Meal page offers this viewer, so the UI never derives permissions itself. */
 export function mealPermissions(viewer: Viewer, target: MealAccess) {
+  const other: Visibility = target.visibility === "public" ? "private" : "public";
   return {
     edit: canEdit(viewer, target),
+    changeVisibilityTo: canChangeVisibility(viewer, target) ? other : null,
+    delete: canDelete(viewer, target),
     // Only the owner is told who can see their Meal; everyone else only sees public ones.
     seeVisibility: isOwner(viewer, target),
   } as const;
