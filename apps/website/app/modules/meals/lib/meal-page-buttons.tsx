@@ -34,16 +34,24 @@ export function VisibilityButton({ to }: { to: Visibility }) {
   );
 }
 
-export function DeleteButton({ mealName }: { mealName: string }) {
+export function DeleteButton({
+  mealName,
+  verb = "Delete",
+}: {
+  mealName: string;
+  verb?: "Delete" | "Remove";
+}) {
   return (
     <AlertDialog>
       <AlertDialogTrigger render={<Button variant="destructive" size="sm" />}>
         <Trash2Icon data-icon="inline-start" />
-        Delete
+        {verb}
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Delete “{mealName}” for good?</AlertDialogTitle>
+          <AlertDialogTitle>
+            {verb} “{mealName}” for good?
+          </AlertDialogTitle>
           <AlertDialogDescription>
             Its Ingredients and Recipe go with it. There’s no undo.
           </AlertDialogDescription>
@@ -52,7 +60,7 @@ export function DeleteButton({ mealName }: { mealName: string }) {
           <AlertDialogCancel>Cancel</AlertDialogCancel>
           <Form method="post">
             <AlertDialogAction type="submit" variant="destructive" name="intent" value="delete">
-              Yes, delete
+              Yes, {verb.toLowerCase()}
             </AlertDialogAction>
           </Form>
         </AlertDialogFooter>
