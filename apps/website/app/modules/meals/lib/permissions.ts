@@ -19,6 +19,10 @@ export function viewableBy(viewer: Viewer): SQL | undefined {
   return viewer ? or(isPublic, eq(meal.createdBy, viewer.id)) : isPublic;
 }
 
+export function canEdit(viewer: Viewer, target: MealAccess) {
+  return isOwner(viewer, target);
+}
+
 export function isOwner(viewer: Viewer, target: Pick<MealAccess, "createdBy">) {
   return viewer !== null && target.createdBy === viewer.id;
 }
@@ -26,6 +30,7 @@ export function isOwner(viewer: Viewer, target: Pick<MealAccess, "createdBy">) {
 /** What the Meal page offers this viewer, so the UI never derives permissions itself. */
 export function mealPermissions(viewer: Viewer, target: MealAccess) {
   return {
+    edit: canEdit(viewer, target),
     // Only the owner is told who can see their Meal; everyone else only sees public ones.
     seeVisibility: isOwner(viewer, target),
   } as const;

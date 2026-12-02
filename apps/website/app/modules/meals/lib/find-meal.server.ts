@@ -40,6 +40,17 @@ export async function findMealRow(
   return mealRow && canView(viewer, mealRow) ? mealRow : null;
 }
 
+// Changing a Meal the viewer can't see is 404, like a missing one; changing one they see but may
+// not change is 403.
+export function orNotFound<T>(found: T | null): T {
+  if (found === null) throw new Response("Not Found", { status: 404 });
+  return found;
+}
+
+export function allowedOrForbidden(allowed: boolean) {
+  if (!allowed) throw new Response("Forbidden", { status: 403 });
+}
+
 /** Like findMealRow, with the creator, ingredients, recipe and what the viewer may do. */
 export async function findMeal(
   context: Readonly<RouterContextProvider>,
