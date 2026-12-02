@@ -13,6 +13,9 @@ const sessionCookie = createCookie("fake_session", {
 
 const idPrefix = "user_fake_";
 
+// Lets tests and developers see what a failed deletion at WorkOS does.
+const failingDeletionId = `${idPrefix}delete-fails@example.com`;
+
 export const fakeAuth: AuthImplementation = {
   async readUserId(request) {
     const value: unknown = await sessionCookie.parse(request.headers.get("Cookie"));
@@ -37,6 +40,10 @@ export const fakeAuth: AuthImplementation = {
 
   async signOut(request) {
     return redirect("/", { headers: await this.endSession(request) });
+  },
+
+  async deleteUser(userId) {
+    if (userId === failingDeletionId) throw new Error("The fake fails to delete this user");
   },
 
   async endSession() {
