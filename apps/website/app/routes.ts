@@ -5,6 +5,7 @@ export default [
   route("meals", "routes/meals.tsx"),
   route("meals/new", "routes/new-meal.tsx"),
   route("meals/:id", "routes/meal.tsx"),
+  route("meals/:id/edit", "routes/edit-meal.tsx"),
   route("sign-in", "routes/sign-in.tsx"),
   route("callback", "routes/callback.ts"),
   route("sign-out", "routes/sign-out.ts"),
