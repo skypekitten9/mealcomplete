@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 import { requestWith } from "./http";
+import { FakeWorkos } from "./workos";
 
 describe("without sign-in configured", () => {
   const production = { AUTH: undefined };
@@ -57,13 +58,7 @@ describe("the fake sign-in", () => {
 });
 
 describe("WorkOS sign-in", () => {
-  const workos = {
-    AUTH: undefined,
-    WORKOS_API_KEY: "sk_test_123",
-    WORKOS_CLIENT_ID: "client_123",
-    WORKOS_REDIRECT_URI: "https://mealcomplete.test/callback",
-    WORKOS_COOKIE_PASSWORD: "a-test-cookie-password-of-32-chars!!",
-  };
+  const workos = new FakeWorkos().bindings;
 
   it("shows the Sign in link once configured", async () => {
     const html = await (await requestWith(workos, "/meals")).text();

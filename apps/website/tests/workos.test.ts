@@ -104,6 +104,27 @@ describe("an expired access token", () => {
     expect(response.headers.get("Set-Cookie")).toMatch(/^wos_session=;/);
   });
 
+  it("sends a new user on to the Username step with the refreshed session", async () => {
+    const browser = workosBrowser(workos);
+    await signInThroughWorkos(browser, workos, "user_anna");
+
+    const response = await browser.request("/meals");
+
+    expect(expectRedirect(response)).toBe("/choose-username?returnTo=%2Fmeals");
+    expect(response.headers.get("Set-Cookie")).toMatch(/^wos_session=[^;]/);
+  });
+
+  it("still lets the user sign out, whose ended session wins over the refreshed one", async () => {
+    const browser = await signUpThroughWorkos("user_anna", "anna");
+    const refreshesBefore = workos.refreshes;
+
+    const response = await browser.postForm("/sign-out", {});
+
+    expect(workos.refreshes).toBe(refreshesBefore + 1);
+    expect(response.headers.getSetCookie().at(-1)).toMatch(/^wos_session=;/);
+    expect(await (await browser.request("/meals")).text()).toMatch(/Sign in/);
+  });
+
   it("keeps the session when WorkOS can't be reached, for the next try", async () => {
     const browser = workosBrowser(workos);
     await signInThroughWorkos(browser, workos, "user_anna");
@@ -158,5 +179,39 @@ describe("deleting an account signed in through WorkOS", () => {
 
     expect(response.status).toBe(502);
     expect(await (await browser.request("/meals")).text()).toMatch(/anna/);
+  });
+});
+
+describe("when WorkOS can't be reached", () => {
+  it("keeps the session of a user whose token can't be checked, for the next try", async () => {
+    workos.jwksAvailable = false;
+    const browser = workosBrowser(workos);
+    await signInThroughWorkos(browser, workos, "user_anna");
+
+    const response = await browser.request("/meals");
+
+    expect(response.status).toBe(503);
+    expect(response.headers.get("Set-Cookie")).toBeNull();
+  });
+});
+
+describe("a session cookie sealed with another cookie password", () => {
+  it("counts as signed out and is cleared", async () => {
+    const browser = await signUpThroughWorkos("user_anna", "anna");
+    workos.bindings.WORKOS_COOKIE_PASSWORD = "a-different-cookie-password-32-chars";
+
+    const response = await browser.request("/meals");
+
+    expect(await response.text()).toMatch(/Sign in/);
+    expect(response.headers.get("Set-Cookie")).toMatch(/^wos_session=;/);
+  });
+
+  it("signs out by going home", async () => {
+    const browser = await signUpThroughWorkos("user_anna", "anna");
+    workos.bindings.WORKOS_COOKIE_PASSWORD = "a-different-cookie-password-32-chars";
+
+    const response = await browser.postForm("/sign-out", {});
+
+    expect(expectRedirect(response)).toBe("/");
   });
 });

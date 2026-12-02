@@ -8,7 +8,7 @@ function base64url(input: string | ArrayBuffer) {
   return btoa(raw).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
-interface Session {
+interface FakeSession {
   userId: string;
   sessionId: string;
 }
@@ -31,14 +31,15 @@ export class FakeWorkos {
   };
   /** Seconds an access token lives; negative mints tokens that have already expired. */
   accessTokenLifetime = 300;
-  /** How the next refreshes answer. */
   refreshOutcome: "ok" | "session-ended" | "unavailable" = "ok";
   deleteFails = false;
+  /** Off, the keys that access tokens are checked against can't be fetched. */
+  jwksAvailable = true;
   readonly deletedUsers: string[] = [];
   refreshes = 0;
 
   private codes = new Map<string, string>();
-  private refreshTokens = new Map<string, Session>();
+  private refreshTokens = new Map<string, FakeSession>();
   private keys = crypto.subtle.generateKey(
     {
       name: "RSASSA-PKCS1-v1_5",
@@ -69,6 +70,7 @@ export class FakeWorkos {
     if (url.origin !== apiOrigin) throw new Error(`Unexpected fetch to ${request.url}`);
 
     if (request.method === "GET" && url.pathname === `/sso/jwks/${this.clientId}`) {
+      if (!this.jwksAvailable) return Response.json({ message: "Unavailable" }, { status: 503 });
       const jwk = await crypto.subtle.exportKey("jwk", (await this.keys).publicKey);
       return Response.json({ keys: [{ ...jwk, kid: "key_test", alg: "RS256", use: "sig" }] });
     }
@@ -112,7 +114,7 @@ export class FakeWorkos {
     return Response.json({ error: "unsupported_grant_type" }, { status: 400 });
   }
 
-  private async signedIn(session: Session) {
+  private async signedIn(session: FakeSession) {
     const refreshToken = `refresh_${crypto.randomUUID()}`;
     this.refreshTokens.set(refreshToken, session);
     const now = new Date().toISOString();
@@ -134,7 +136,7 @@ export class FakeWorkos {
     });
   }
 
-  private async accessToken({ userId, sessionId }: Session) {
+  private async accessToken({ userId, sessionId }: FakeSession) {
     const now = Math.floor(Date.now() / 1000);
     const header = base64url(JSON.stringify({ alg: "RS256", kid: "key_test", typ: "JWT" }));
     const payload = base64url(
@@ -156,7 +158,6 @@ export class FakeWorkos {
   }
 }
 
-/** A browser on a deployment that signs in through WorkOS. */
 export function workosBrowser(workos: FakeWorkos) {
   return new Browser((path, init) => requestWith(workos.bindings, path, init));
 }

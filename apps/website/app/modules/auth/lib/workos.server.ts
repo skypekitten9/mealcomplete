@@ -65,13 +65,9 @@ function signInCookie(cookiePassword: string) {
   });
 }
 
-/** A cookie that can't be unsealed (say, after the cookie password changed) is no session. */
-async function authenticate(session: CookieSession) {
-  try {
-    return await session.authenticate();
-  } catch {
-    return { authenticated: false, reason: "invalid_session_cookie" } as const;
-  }
+function unavailable(error: unknown) {
+  console.error("WorkOS couldn't be reached", error);
+  return new Response("Sign-in is unavailable for a moment. Try again shortly.", { status: 503 });
 }
 
 interface PendingSignIn {
@@ -96,6 +92,17 @@ function createWorkosAuth(config: WorkosConfig): AuthImplementation {
     return typeof state === "string" ? { state, returnTo: safeReturnPath(returnTo) } : null;
   }
 
+  /** A cookie that can't be unsealed (say, after the cookie password changed) is unreadable. */
+  async function loadSession(request: Request): Promise<CookieSession | "none" | "unreadable"> {
+    const sessionData: unknown = await sessionCookie.parse(request.headers.get("Cookie"));
+    if (typeof sessionData !== "string") return "none";
+    const options = { sessionData, cookiePassword: config.cookiePassword };
+    // Unsealing with the wrong password comes back empty rather than failing.
+    const unsealed = await userManagement.getSessionFromCookie(options).catch(() => undefined);
+    if (!unsealed?.accessToken) return "unreadable";
+    return userManagement.loadSealedSession(options);
+  }
+
   async function startSignIn(returnTo: string): Promise<never> {
     const state = crypto.randomUUID();
     const url = userManagement.getAuthorizationUrl({
@@ -111,28 +118,32 @@ function createWorkosAuth(config: WorkosConfig): AuthImplementation {
 
   return {
     async readSession(request) {
-      const sessionData: unknown = await sessionCookie.parse(request.headers.get("Cookie"));
-      if (typeof sessionData !== "string") return { userId: null, headers: new Headers() };
-      const session = userManagement.loadSealedSession({
-        sessionData,
-        cookiePassword: config.cookiePassword,
+      const session = await loadSession(request);
+      if (session === "none") return { userId: null, headers: new Headers() };
+      if (session === "unreadable")
+        return { userId: null, headers: await this.endSession(request) };
+
+      // The cookie unsealed, so anything thrown from here on is WorkOS (or its keys) being out of
+      // reach, which keeps the session for the next try.
+      const current = await session.authenticate().catch((error: unknown) => {
+        throw unavailable(error);
       });
-      const current = await authenticate(session);
       if (current.authenticated) return { userId: current.user.id, headers: new Headers() };
 
       // An expired access token is no reason to sign anyone out: only an ended session is.
-      const refreshed = current.reason === "invalid_jwt" ? await session.refresh() : current;
+      const refreshed =
+        current.reason === "invalid_jwt"
+          ? await session.refresh().catch((error: unknown) => {
+              throw unavailable(error);
+            })
+          : current;
       if (refreshed.authenticated && refreshed.sealedSession) {
         const headers = new Headers({
           "Set-Cookie": await sessionCookie.serialize(refreshed.sealedSession),
         });
         return { userId: refreshed.user.id, headers };
       }
-      if ("retryable" in refreshed && refreshed.retryable) {
-        throw new Response("Sign-in is unavailable for a moment. Try again shortly.", {
-          status: 503,
-        });
-      }
+      if ("retryable" in refreshed && refreshed.retryable) throw unavailable(refreshed.reason);
       return { userId: null, headers: await this.endSession(request) };
     },
 
@@ -162,15 +173,10 @@ function createWorkosAuth(config: WorkosConfig): AuthImplementation {
 
     async signOut(request) {
       const headers = await this.endSession(request);
-      const sessionData: unknown = await sessionCookie.parse(request.headers.get("Cookie"));
-      if (typeof sessionData !== "string") return redirect("/", { headers });
-      const session = userManagement.loadSealedSession({
-        sessionData,
-        cookiePassword: config.cookiePassword,
-      });
+      const session = await loadSession(request);
+      if (typeof session === "string") return redirect("/", { headers });
       // Works with an expired access token too: WorkOS only needs the session id from it.
-      const logoutUrl = await session.getLogoutUrl({ returnTo: home }).catch(() => "/");
-      return redirect(logoutUrl, { headers });
+      return redirect(await session.getLogoutUrl({ returnTo: home }), { headers });
     },
 
     async deleteUser(userId) {
