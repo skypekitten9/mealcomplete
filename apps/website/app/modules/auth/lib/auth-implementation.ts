@@ -9,6 +9,11 @@ export interface AuthImplementation {
   signIn(request: Request, returnTo: string): Promise<Response>;
   callback(request: Request): Promise<Response>;
   signOut(request: Request): Promise<Response>;
-  /** Set-Cookie headers that end the session here, without visiting the provider's logout page. */
+  /** Deletes the user from the identity provider, throwing if it couldn't. */
+  deleteUser(userId: string): Promise<void>;
+  /**
+   * Set-Cookie headers that end the session here, without visiting the provider's logout page:
+   * after account deletion there's no provider session left to end.
+   */
   endSession(request: Request): Promise<Headers>;
 }
