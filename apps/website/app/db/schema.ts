@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import { integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 
 export const meal = sqliteTable("meal", {
@@ -33,4 +34,23 @@ export const step = sqliteTable(
     text: text("text").notNull(),
   },
   (table) => [uniqueIndex("step_meal_position").on(table.mealId, table.position)],
+);
+
+// The id is the WorkOS user id. Email and name stay in WorkOS (ADR-0002), so D1 holds only what
+// Mealcomplete owns.
+export const user = sqliteTable(
+  "user",
+  {
+    id: text("id").primaryKey(),
+    username: text("username").notNull(),
+    isAdmin: integer("is_admin", { mode: "boolean" }).notNull().default(false),
+    createdAt: integer("created_at", { mode: "timestamp" })
+      .notNull()
+      .default(sql`(unixepoch())`),
+    updatedAt: integer("updated_at", { mode: "timestamp" })
+      .notNull()
+      .default(sql`(unixepoch())`)
+      .$onUpdate(() => new Date()),
+  },
+  (table) => [uniqueIndex("user_username_lower").on(sql`lower(${table.username})`)],
 );

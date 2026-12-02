@@ -9,6 +9,7 @@ import {
 import { Separator } from "@workspace/ui/components/separator";
 import { ArrowRightIcon, LeafIcon } from "lucide-react";
 import { Link } from "react-router";
+import { AccountControl } from "../modules/auth";
 import { CelebrateButton } from "../modules/celebrate";
 import { ThemeToggle } from "../modules/theme";
 import type { Route } from "./+types/home";
@@ -30,6 +31,7 @@ export default function Home() {
             <div className="flex items-center gap-1">
               <CelebrateButton />
               <ThemeToggle />
+              <AccountControl />
             </div>
           </div>
           <CardTitle className="font-heading text-2xl">
