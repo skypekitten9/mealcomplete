@@ -56,16 +56,28 @@ export default defineConfig(async () => ({
           // Without the pre-bundle (see below) the first request under Stryker can pass the 5s
           // default. Stryker sets its own per-mutant timeouts on top of this.
           testTimeout: strykerWorker ? 30_000 : undefined,
-          // Pre-bundle the UI package's heaviest dependencies. Otherwise the Workers pool transforms
-          // their modules one by one on the first request, which pushes the root route past the
-          // timeout. Off under Stryker (`vp run test:mutation`): its sandbox never matches the cached
+          // Pre-bundle every dependency the first request loads. Each test file gets its own isolate
+          // that loads the whole app, and all files fetch their modules from one Vite server at once,
+          // so a dependency left unbundled (served module by module) pushes every file's first
+          // request past the timeout. A dependency of the UI package alone needs the
+          // `@workspace/ui > dep` form, since a bare name only resolves from this app. Off under Stryker (`vp run test:mutation`): its sandbox never matches the cached
           // pre-bundle, so Vite re-optimizes mid-run, and the reload hangs requests. Mutants then
-          // read as Timeout (counted as killed), hiding survivors.
+          // read as Timeout (counted as killed), hiding survivors. `@base-ui/react` is a website
+          // devDependency only so this glob resolves from here; without it nothing is pre-bundled.
           deps: {
             optimizer: {
               ssr: {
                 enabled: !strykerWorker,
-                include: ["lucide-react", "@base-ui/react/*"],
+                include: [
+                  "lucide-react",
+                  "@base-ui/react/*",
+                  "drizzle-orm",
+                  "drizzle-orm/d1",
+                  "drizzle-orm/sqlite-core",
+                  "@workspace/ui > cn",
+                  "@workspace/ui > class-variance-authority",
+                  "@workspace/ui > sonner",
+                ],
               },
             },
           },
