@@ -25,6 +25,7 @@ catalog:
   "@types/node": ^26.6.5
   "@types/react": ^19.3.3
   "@types/react-dom": ^19.3.0
+  "@workos-inc/node": 12.4.1
   # Pinned with vitest: the provider must match the Vitest that vite-plus bundles.
   "@vitest/browser-playwright": 5.1.1
   class-variance-authority: ^0.7.1

@@ -234,6 +234,9 @@ catalogs:
     '@vitest/browser-playwright':
       specifier: 5.1.1
       version: 5.1.1
+    '@workos-inc/node':
+      specifier: 12.4.1
+      version: 12.4.1
     class-variance-authority:
       specifier: ^0.7.1
       version: 0.7.1
@@ -338,6 +341,9 @@ importers:
       '@hiseb/confetti':
         specifier: 'catalog:'
         version: 2.2.0
+      '@workos-inc/node':
+        specifier: 'catalog:'
+        version: 12.4.1
       '@workspace/ui':
         specifier: workspace:*
         version: link:../../packages/ui
@@ -2713,6 +2719,10 @@ packages:
     engines: {node: '>=20.0.0'}
     cpu: [x64]
     os: [win32]
+
+  '@workos-inc/node@12.4.1':
+    resolution: {integrity: sha512-3zFfl1qZk24UhtSYsSfFar74Wjn4jpfL0dvjjBGs0m1X5EQ0IFQyq3G3EBVwL68txiioEC3Dt5VXJhZQ27uAaw==}
+    engines: {node: '>=22.11.0'}
 
   '@yuku-core/binding-android-arm64@0.19.0':
     resolution: {integrity: sha512-wdL2XmTiZixAOaHk9Z0JJZ8u9Qm8d333Zjpc6gaxXFX+UR5BlsfxZ7a2+2Rm71pamppsPYGUGFq2oVLbh6DISw==}
@@ -6409,6 +6419,8 @@ snapshots:
 
   '@voidzero-dev/vite-plus-win32-x64-msvc@1.8.0':
     optional: true
+
+  '@workos-inc/node@12.4.1': {}
 
   '@yuku-core/binding-android-arm64@0.19.0':
     optional: true

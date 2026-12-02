@@ -17,9 +17,10 @@ const idPrefix = "user_fake_";
 const failingDeletionId = `${idPrefix}delete-fails@example.com`;
 
 export const fakeAuth: AuthImplementation = {
-  async readUserId(request) {
+  async readSession(request) {
     const value: unknown = await sessionCookie.parse(request.headers.get("Cookie"));
-    return typeof value === "string" && value.startsWith(idPrefix) ? value : null;
+    const userId = typeof value === "string" && value.startsWith(idPrefix) ? value : null;
+    return { userId, headers: new Headers() };
   },
 
   async signInPage(returnTo) {

@@ -5,6 +5,12 @@
   "compatibility_date": "2026-11-20",
   "compatibility_flags": ["nodejs_compat"],
   "observability": { "enabled": true },
+  // WorkOS Production. Sign-in switches on with the WORKOS_API_KEY and WORKOS_COOKIE_PASSWORD secrets
+  // (docs/cloudflare-one-time-setup.md). For `vp dev`, .dev.vars overrides these with Staging's.
+  "vars": {
+    "WORKOS_CLIENT_ID": "client_01M8WBZKZ7STYDVYJ42K7XWEH8",
+    "WORKOS_REDIRECT_URI": "https://mealcomplete.cloudflare-nljps.workers.dev/callback",
+  },
   "d1_databases": [
     {
       "binding": "DB",

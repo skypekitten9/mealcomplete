@@ -2,8 +2,14 @@
  * What differs between the fake and WorkOS. Everything else (the D1 User row, the Username step
  * gate, return paths) is shared and lives outside the implementations.
  */
+export interface Session {
+  userId: string | null;
+  /** Set-Cookie headers the response must carry, such as a refreshed or ended session. */
+  headers: Headers;
+}
+
 export interface AuthImplementation {
-  readUserId(request: Request): Promise<string | null>;
+  readSession(request: Request): Promise<Session>;
   /** Returns the fake sign-in form's data, or throws a redirect to a hosted sign-in page. */
   signInPage(returnTo: string): Promise<{ returnTo: string }>;
   signIn(request: Request, returnTo: string): Promise<Response>;

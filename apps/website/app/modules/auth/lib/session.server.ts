@@ -46,15 +46,34 @@ export function createAuthMiddleware({
   const ungated = new Set([...ownUngatedPatterns, ...ungatedPatterns].map(withoutSlash));
   return async ({ request, context, url, pattern }, next) => {
     const implementation = authImplementation(context.get(cloudflareContext).env);
-    const userId = (await implementation?.readUserId(request)) ?? null;
+    const session = (await implementation?.readSession(request)) ?? {
+      userId: null,
+      headers: new Headers(),
+    };
+    const { userId } = session;
     const user = userId ? await findUser(context, userId) : null;
     const path = `${url.pathname}${url.search}`;
     context.set(authContext, { implementation, userId, user, path });
     if (userId && !user && !ungated.has(withoutSlash(pattern))) {
-      throw redirect(withReturnPath(usernameStepPath, path));
+      throw withSessionCookies(redirect(withReturnPath(usernameStepPath, path)), session.headers);
     }
-    return next();
+    return withSessionCookies(await next(), session.headers);
   };
+}
+
+/**
+ * Puts the session's cookies first, so a cookie the response sets itself (signing out, deleting the
+ * account) comes later and wins.
+ */
+function withSessionCookies(response: Response, sessionHeaders: Headers) {
+  const sessionCookies = sessionHeaders.getSetCookie();
+  if (sessionCookies.length === 0) return response;
+  const ownCookies = response.headers.getSetCookie();
+  response.headers.delete("Set-Cookie");
+  for (const cookie of [...sessionCookies, ...ownCookies]) {
+    response.headers.append("Set-Cookie", cookie);
+  }
+  return response;
 }
 
 async function findUser(context: Readonly<RouterContextProvider>, id: string) {

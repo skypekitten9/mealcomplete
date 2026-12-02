@@ -1,3 +1,4 @@
+import { existsSync, readFileSync } from "node:fs";
 import { cloudflare } from "@cloudflare/vite-plugin";
 import { cloudflareTest, readD1Migrations } from "@cloudflare/vitest-plugin";
 import { reactRouter } from "@react-router/dev/vite";
@@ -8,6 +9,11 @@ import { playwright } from "vite-plus/test/browser-playwright";
 const root = import.meta.dirname;
 // Set in each Vitest process that Stryker starts.
 const strykerWorker = process.env.STRYKER_MUTATOR_WORKER;
+// Staging WorkOS keys in .dev.vars switch `vp dev` from the fake sign-in to WorkOS, since the fake
+// refuses to run next to a WorkOS API key.
+const devVars = `${root}/.dev.vars`;
+const devUsesWorkos =
+  existsSync(devVars) && /^\s*WORKOS_API_KEY\s*=/m.test(readFileSync(devVars, "utf8"));
 
 const browserTests = "app/modules/*/tests/**/*.browser.test.tsx";
 
@@ -22,7 +28,10 @@ export default defineConfig(async ({ command, isPreview }) => ({
         cloudflare({
           viteEnvironment: { name: "ssr" },
           // The fake sign-in for `vp dev` only. A build never gets it, so production can't either.
-          config: command === "serve" && !isPreview ? { vars: { AUTH: "fake" } } : undefined,
+          config:
+            command === "serve" && !isPreview && !devUsesWorkos
+              ? { vars: { AUTH: "fake" } }
+              : undefined,
         }),
         tailwindcss(),
         reactRouter(),
@@ -53,6 +62,9 @@ export default defineConfig(async ({ command, isPreview }) => ({
               bindings: {
                 TEST_MIGRATIONS: await readD1Migrations(`${root}/migrations`),
                 AUTH: "fake",
+                // Wrangler also loads .dev.vars here, whose Staging WorkOS key would stop the fake.
+                // Tests that sign in through WorkOS set their own.
+                WORKOS_API_KEY: "",
               },
             },
           }),
