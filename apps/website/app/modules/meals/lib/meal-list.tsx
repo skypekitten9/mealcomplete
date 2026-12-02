@@ -10,30 +10,53 @@ import {
 import { PlusIcon } from "lucide-react";
 import { Link } from "react-router";
 import { ByLine } from "./by-line";
-import type { MealSummary } from "./list-meals.server";
+import type { MealListing, MealSummary } from "./list-meals.server";
+import { MealListTabs } from "./meal-list-tabs";
 import { MealsLayout } from "./meals-layout";
+import { NoMealsYet } from "./no-meals-yet";
 import { VisibilityBadge } from "./visibility-badge";
 
-export function MealList({ meals, canSignIn }: { meals: MealSummary[]; canSignIn: boolean }) {
+export function MealList({ listing, canSignIn }: { listing: MealListing; canSignIn: boolean }) {
+  const { query, meals, myMealCount } = listing;
   return (
     <MealsLayout>
       <div className="flex items-center justify-between gap-4">
         <h1 className="font-heading text-3xl font-semibold">Meals</h1>
-        {/* Shown to visitors too: the New Meal page sends them to sign in and back. */}
-        {canSignIn && (
-          <Button render={<Link to="/meals/new" />} nativeButton={false}>
-            <PlusIcon data-icon="inline-start" />
-            New Meal
-          </Button>
-        )}
+        <div className="flex flex-wrap justify-end gap-2">
+          {canSignIn && myMealCount === null && (
+            <Button
+              variant="outline"
+              render={<Link to="/sign-in?returnTo=%2Fmeals" />}
+              nativeButton={false}
+            >
+              Sign in to create your own Meals
+            </Button>
+          )}
+          {/* Shown to visitors too: the New Meal page sends them to sign in and back. */}
+          {canSignIn && (
+            <Button render={<Link to="/meals/new" />} nativeButton={false}>
+              <PlusIcon data-icon="inline-start" />
+              New Meal
+            </Button>
+          )}
+        </div>
       </div>
-      <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {meals.map((summary) => (
-          <li key={summary.id}>
-            <MealCard summary={summary} />
-          </li>
-        ))}
-      </ul>
+      {myMealCount !== null && (
+        <div className="mt-6">
+          <MealListTabs tab={query.tab} myMealCount={myMealCount} />
+        </div>
+      )}
+      {query.tab === "mine" && myMealCount === 0 ? (
+        <NoMealsYet />
+      ) : (
+        <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {meals.map((summary) => (
+            <li key={summary.id}>
+              <MealCard summary={summary} />
+            </li>
+          ))}
+        </ul>
+      )}
     </MealsLayout>
   );
 }
