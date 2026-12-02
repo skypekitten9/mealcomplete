@@ -24,6 +24,7 @@ export function renderPage(element: ReactElement) {
   let rootData: RootLoaderData = {
     theme: "light",
     account: { kind: "unavailable" },
+    notice: null,
   };
   const listeners = new Set<() => void>();
 

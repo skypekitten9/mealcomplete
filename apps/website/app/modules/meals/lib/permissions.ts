@@ -1,7 +1,6 @@
 import { eq, or, type SQL } from "drizzle-orm";
 import { meal } from "~/db/schema";
-
-type Visibility = "private" | "public";
+import type { Visibility } from "./meal-form";
 
 /** The signed-in User looking at Meals, or null for a visitor. */
 export type Viewer = { id: string; isAdmin: boolean } | null;
@@ -22,4 +21,12 @@ export function viewableBy(viewer: Viewer): SQL | undefined {
 
 export function isOwner(viewer: Viewer, target: Pick<MealAccess, "createdBy">) {
   return viewer !== null && target.createdBy === viewer.id;
+}
+
+/** What the Meal page offers this viewer, so the UI never derives permissions itself. */
+export function mealPermissions(viewer: Viewer, target: MealAccess) {
+  return {
+    // Only the owner is told who can see their Meal; everyone else only sees public ones.
+    seeVisibility: isOwner(viewer, target),
+  } as const;
 }
