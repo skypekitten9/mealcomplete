@@ -20,14 +20,14 @@ import { MealsLayout } from "./meals-layout";
 import { NoMealsYet } from "./no-meals-yet";
 import { VisibilityBadge } from "./visibility-badge";
 
-export function MealList({ listing }: { listing: MealListing }) {
+export function MealList({ listing, canSignIn }: { listing: MealListing; canSignIn: boolean }) {
   const { query, total, myMealCount } = listing;
   return (
     <MealsLayout>
       <div className="flex items-center justify-between gap-4">
         <h1 className="font-heading text-3xl font-semibold">Meals</h1>
         <div className="flex flex-wrap justify-end gap-2">
-          {myMealCount === null && (
+          {canSignIn && myMealCount === null && (
             <Button
               variant="outline"
               render={<Link to="/sign-in?returnTo=%2Fmeals" />}
@@ -37,10 +37,12 @@ export function MealList({ listing }: { listing: MealListing }) {
             </Button>
           )}
           {/* Shown to visitors too: the New Meal page sends them to sign in and back. */}
-          <Button render={<Link to="/meals/new" />} nativeButton={false}>
-            <PlusIcon data-icon="inline-start" />
-            New Meal
-          </Button>
+          {canSignIn && (
+            <Button render={<Link to="/meals/new" />} nativeButton={false}>
+              <PlusIcon data-icon="inline-start" />
+              New Meal
+            </Button>
+          )}
         </div>
       </div>
       {myMealCount !== null && (

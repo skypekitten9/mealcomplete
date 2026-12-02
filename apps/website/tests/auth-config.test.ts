@@ -24,6 +24,13 @@ describe("without sign-in configured", () => {
     expect(await response.text()).not.toMatch(/data-account/);
   });
 
+  it("offers no way to create a Meal on the Meal list", async () => {
+    const html = await (await requestWith(production, "/meals")).text();
+
+    expect(html).not.toMatch(/href="\/sign-in/);
+    expect(html).not.toMatch(/href="\/meals\/new"/);
+  });
+
   it("has no sign-in page", async () => {
     expect((await requestWith(production, "/sign-in")).status).toBe(404);
   });
