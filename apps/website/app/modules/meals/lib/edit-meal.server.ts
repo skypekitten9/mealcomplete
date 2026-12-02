@@ -7,7 +7,7 @@ import { allowedOrForbidden, findMeal, findMealRow, orNotFound } from "./find-me
 import { listRows } from "./list-rows.server";
 import type { MealFormValues } from "./meal-form";
 import { readMealForm, validateMealForm } from "./meal-form";
-import { canEdit, type Viewer } from "./permissions";
+import { canEdit, visibilityAfterEdit, type Viewer } from "./permissions";
 
 type Editor = NonNullable<Viewer>;
 
@@ -25,7 +25,7 @@ export async function findMealToEdit(
     steps: found.recipe?.steps ?? [],
     visibility: found.visibility,
   };
-  return { id: found.id, name: found.name, values };
+  return { id: found.id, name: found.name, values, asAdmin: found.can.adminBanner !== null };
 }
 
 /**
@@ -43,7 +43,8 @@ export async function saveMeal(
   const { id } = target;
   const result = validateMealForm(readMealForm(await request.formData()));
   if (!result.ok) return data({ errors: result.errors, values: result.values }, { status: 400 });
-  const { name, description, ingredients, steps, visibility } = result.meal;
+  const { name, description, ingredients, steps } = result.meal;
+  const visibility = visibilityAfterEdit(editor, target, result.meal.visibility);
 
   const db = getDb(context);
   // One batch, which D1 runs as a transaction, so a Meal never ends up half saved.
