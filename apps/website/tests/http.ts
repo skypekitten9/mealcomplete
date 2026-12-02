@@ -1,10 +1,22 @@
-import { exports } from "cloudflare:workers";
+import { createExecutionContext } from "cloudflare:test";
+import { env, exports } from "cloudflare:workers";
+import worker from "../workers/app";
 
 export const origin = "https://mealcomplete.test";
 
 export function request(path: string, init?: RequestInit) {
   // Redirects come back as responses, so tests can check their targets and cookies.
   return exports.default.fetch(`${origin}${path}`, { redirect: "manual", ...init });
+}
+
+/** Sends a request through the Worker's fetch handler with other bindings, as a deploy would. */
+export function requestWith(bindings: Partial<Env>, path: string, init?: RequestInit) {
+  const request = new Request(`${origin}${path}`, { redirect: "manual", ...init });
+  return worker.fetch(
+    request as Parameters<typeof worker.fetch>[0],
+    { ...env, ...bindings },
+    createExecutionContext(),
+  );
 }
 
 /** Form fields; pass URLSearchParams to repeat a field, as the rows of a list do. */
@@ -18,10 +30,12 @@ export function postForm(path: string, fields: FormFields, init?: RequestInit) {
 export class Browser {
   private cookies = new Map<string, string>();
 
+  constructor(private send: typeof request = request) {}
+
   async request(path: string, init: RequestInit = {}) {
     const headers = new Headers(init.headers);
     if (this.cookies.size > 0) headers.set("Cookie", this.cookieHeader());
-    const response = await request(path, { ...init, headers });
+    const response = await this.send(path, { ...init, headers });
     for (const setCookie of response.headers.getSetCookie()) this.store(setCookie);
     return response;
   }

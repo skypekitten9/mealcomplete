@@ -1,18 +1,5 @@
-import { createExecutionContext } from "cloudflare:test";
-import { env } from "cloudflare:workers";
 import { describe, expect, it } from "vite-plus/test";
-import worker from "../workers/app";
-import { origin } from "./http";
-
-/** Sends a request through the Worker's fetch handler with other bindings, as a deploy would. */
-function requestWith(bindings: Partial<Env>, path: string, init?: RequestInit) {
-  const request = new Request(`${origin}${path}`, { redirect: "manual", ...init });
-  return worker.fetch(
-    request as Parameters<typeof worker.fetch>[0],
-    { ...env, ...bindings },
-    createExecutionContext(),
-  );
-}
+import { requestWith } from "./http";
 
 describe("without sign-in configured", () => {
   const production = { AUTH: undefined };
@@ -66,5 +53,30 @@ describe("the fake sign-in", () => {
 
     expect(response.status).toBe(500);
     expect(response.headers.get("Set-Cookie")).toBeNull();
+  });
+});
+
+describe("WorkOS sign-in", () => {
+  const workos = {
+    AUTH: undefined,
+    WORKOS_API_KEY: "sk_test_123",
+    WORKOS_CLIENT_ID: "client_123",
+    WORKOS_REDIRECT_URI: "https://mealcomplete.test/callback",
+    WORKOS_COOKIE_PASSWORD: "a-test-cookie-password-of-32-chars!!",
+  };
+
+  it("shows the Sign in link once configured", async () => {
+    const html = await (await requestWith(workos, "/meals")).text();
+
+    expect(html).toMatch(/href="\/sign-in/);
+  });
+
+  it.each([
+    ["a missing setting", { WORKOS_REDIRECT_URI: undefined }],
+    ["a cookie password under 32 characters", { WORKOS_COOKIE_PASSWORD: "too-short" }],
+  ])("refuses to start with %s", async (_, change) => {
+    const response = await requestWith({ ...workos, ...change }, "/meals");
+
+    expect(response.status).toBe(500);
   });
 });

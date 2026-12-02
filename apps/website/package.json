@@ -15,6 +15,7 @@
   },
   "dependencies": {
     "@hiseb/confetti": "catalog:",
+    "@workos-inc/node": "catalog:",
     "@workspace/ui": "workspace:*",
     "drizzle-orm": "catalog:",
     "isbot": "catalog:",
