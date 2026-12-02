@@ -8,11 +8,19 @@ import {
 } from "react-router";
 import type { Route } from "./+types/root";
 import "./app.css";
+import { createAuthMiddleware, getAccount } from "./modules/auth/index.server";
 import { systemThemeScript, useDocumentTheme } from "./modules/theme";
 import { getTheme } from "./modules/theme/index.server";
 
-export async function loader({ request }: Route.LoaderArgs) {
-  return { theme: await getTheme(request) };
+export const middleware: Route.MiddlewareFunction[] = [
+  createAuthMiddleware({ ungatedPatterns: ["/health", "/theme"] }),
+];
+
+export async function loader({ request, context }: Route.LoaderArgs) {
+  return {
+    theme: await getTheme(request),
+    account: getAccount(context),
+  };
 }
 
 export function Layout({ children }: { children: React.ReactNode }) {

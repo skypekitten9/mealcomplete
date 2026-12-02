@@ -1,0 +1,24 @@
+import { Button } from "@workspace/ui/components/button";
+import { Field, FieldGroup, FieldLabel } from "@workspace/ui/components/field";
+import { Input } from "@workspace/ui/components/input";
+import { Form } from "react-router";
+import { AuthPage } from "./auth-page";
+
+export function FakeSignInPage() {
+  return (
+    <AuthPage
+      title="Sign in"
+      description="This is the fake sign-in for development. Any email works, and the same email is always the same User."
+    >
+      <Form method="post">
+        <FieldGroup>
+          <Field>
+            <FieldLabel htmlFor="email">Email</FieldLabel>
+            <Input id="email" name="email" type="email" required autoFocus />
+          </Field>
+          <Button type="submit">Sign in</Button>
+        </FieldGroup>
+      </Form>
+    </AuthPage>
+  );
+}
