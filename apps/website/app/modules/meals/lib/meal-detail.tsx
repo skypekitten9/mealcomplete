@@ -7,6 +7,7 @@ import { useState } from "react";
 import { ByLine } from "./by-line";
 import type { Meal } from "./find-meal.server";
 import { MealsLayout } from "./meals-layout";
+import { VisibilityBadge } from "./visibility-badge";
 
 export function MealDetail({ meal }: { meal: Meal }) {
   return (
@@ -14,8 +15,9 @@ export function MealDetail({ meal }: { meal: Meal }) {
       <div className="mb-6">
         <h1 className="font-heading text-3xl font-semibold">{meal.name}</h1>
         {meal.description && <p className="mt-1 text-muted-foreground">{meal.description}</p>}
-        <p className="mt-2">
+        <p className="mt-2 flex items-center gap-2">
           <ByLine creator={meal.creator} />
+          {meal.can.seeVisibility && <VisibilityBadge visibility={meal.visibility} />}
         </p>
       </div>
 
