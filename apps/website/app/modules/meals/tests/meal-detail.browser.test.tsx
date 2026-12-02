@@ -10,6 +10,8 @@ const porridge: Meal = {
   id: 1,
   name: "Porridge",
   description: null,
+  creator: { kind: "built-in" },
+  visibility: "public",
   ingredients: ["50 g oats", "300 ml milk"],
   recipe: { steps: ["Bring the oats and milk to the boil.", "Simmer for 5 minutes."] },
 };
@@ -18,6 +20,8 @@ const omelette: Meal = {
   id: 2,
   name: "Omelette",
   description: null,
+  creator: { kind: "built-in" },
+  visibility: "public",
   ingredients: ["3 eggs", "Knob of butter"],
   recipe: { steps: ["Beat the eggs.", "Cook them in the butter."] },
 };

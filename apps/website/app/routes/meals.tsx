@@ -1,3 +1,4 @@
+import { getUser } from "../modules/auth/index.server";
 import { MealList } from "../modules/meals";
 import { listMeals } from "../modules/meals/index.server";
 import type { Route } from "./+types/meals";
@@ -7,7 +8,7 @@ export function meta(): Route.MetaDescriptors {
 }
 
 export async function loader({ context }: Route.LoaderArgs) {
-  return { meals: await listMeals(context) };
+  return { meals: await listMeals(context, getUser(context)) };
 }
 
 export default function Meals({ loaderData }: Route.ComponentProps) {

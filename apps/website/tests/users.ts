@@ -1,3 +1,4 @@
+import { env } from "cloudflare:workers";
 import { Browser } from "./http";
 
 /** Signs in through the fake sign-in form, returning a Browser that keeps the session cookie. */
@@ -24,4 +25,11 @@ export async function signUp(email: string, username: string) {
   if (response.status !== 302)
     throw new Error(`Choosing a Username failed with ${response.status}`);
   return browser;
+}
+
+/** Flips the Admin flag by hand, as the maintainer does in D1. */
+export async function makeAdmin(email: string) {
+  await env.DB.prepare("UPDATE user SET is_admin = 1 WHERE id = ?")
+    .bind(`user_fake_${email}`)
+    .run();
 }

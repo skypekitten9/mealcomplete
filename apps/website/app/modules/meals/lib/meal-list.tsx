@@ -7,6 +7,7 @@ import {
   CardTitle,
 } from "@workspace/ui/components/card";
 import { Link } from "react-router";
+import { ByLine } from "./by-line";
 import type { MealSummary } from "./list-meals.server";
 import { MealsLayout } from "./meals-layout";
 
@@ -61,6 +62,7 @@ function MealCard({ summary }: { summary: MealSummary }) {
             </span>
             {!summary.hasRecipe && <Badge variant="outline">No Recipe yet</Badge>}
           </div>
+          <ByLine creator={summary.creator} />
         </CardContent>
       </Card>
     </Link>
