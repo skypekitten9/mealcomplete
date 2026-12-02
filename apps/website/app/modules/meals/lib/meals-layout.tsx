@@ -35,12 +35,12 @@ function PageHeader({ mealName }: { mealName?: string }) {
           <BreadcrumbSeparator />
           {mealName === undefined ? (
             <BreadcrumbItem>
-              <BreadcrumbPage>All Meals</BreadcrumbPage>
+              <BreadcrumbPage>Meals</BreadcrumbPage>
             </BreadcrumbItem>
           ) : (
             <>
               <BreadcrumbItem>
-                <BreadcrumbLink render={<Link to="/meals" />}>All Meals</BreadcrumbLink>
+                <BreadcrumbLink render={<Link to="/meals" />}>Meals</BreadcrumbLink>
               </BreadcrumbItem>
               <BreadcrumbSeparator />
               <BreadcrumbItem>

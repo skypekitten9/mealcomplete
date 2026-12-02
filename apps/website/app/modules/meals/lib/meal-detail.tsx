@@ -4,6 +4,7 @@ import { Checkbox } from "@workspace/ui/components/checkbox";
 import { cn } from "@workspace/ui/lib/utils";
 import { CheckIcon } from "lucide-react";
 import { useState } from "react";
+import { ByLine } from "./by-line";
 import type { Meal } from "./find-meal.server";
 import { MealsLayout } from "./meals-layout";
 
@@ -13,6 +14,9 @@ export function MealDetail({ meal }: { meal: Meal }) {
       <div className="mb-6">
         <h1 className="font-heading text-3xl font-semibold">{meal.name}</h1>
         {meal.description && <p className="mt-1 text-muted-foreground">{meal.description}</p>}
+        <p className="mt-2">
+          <ByLine creator={meal.creator} />
+        </p>
       </div>
 
       <div className="grid gap-4 md:grid-cols-[18rem_1fr] md:items-start">
