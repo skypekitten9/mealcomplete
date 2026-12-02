@@ -27,7 +27,8 @@ export class FakeWorkos {
     WORKOS_CLIENT_ID: this.clientId,
     WORKOS_API_KEY: "sk_test_fake",
     WORKOS_REDIRECT_URI: `${origin}/callback`,
-    WORKOS_COOKIE_PASSWORD: "a-test-cookie-password-of-32-chars!!",
+    // Exactly the 32 characters WorkOS requires at least.
+    WORKOS_COOKIE_PASSWORD: "a-cookie-password-of-32-chars!!!",
   };
   /** Seconds an access token lives; negative mints tokens that have already expired. */
   accessTokenLifetime = 300;

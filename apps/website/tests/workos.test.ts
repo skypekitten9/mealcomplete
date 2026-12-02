@@ -31,6 +31,49 @@ describe("signing in through WorkOS", () => {
     expect(hosted.searchParams.get("state")).toBeTruthy();
   });
 
+  it("also starts from the sign-in form's POST", async () => {
+    const response = await workosBrowser(workos).postForm("/sign-in?returnTo=%2Fmeals", {});
+
+    expect(new URL(expectRedirect(response)).searchParams.get("provider")).toBe("authkit");
+  });
+
+  it("keeps the sign-in state in a short-lived cookie only the callback receives", async () => {
+    const response = await workosBrowser(workos).request("/sign-in");
+
+    const cookie = response.headers.get("Set-Cookie") ?? "";
+    expect(cookie).toMatch(/^wos_sign_in=/);
+    expect(cookie).toMatch(/; Max-Age=600/);
+    expect(cookie).toMatch(/; Path=\/callback/);
+    expect(cookie).toMatch(/; HttpOnly/);
+    expect(cookie).toMatch(/; Secure/);
+    expect(cookie).toMatch(/; SameSite=Lax/);
+  });
+
+  it("sets a lasting, HttpOnly session cookie and drops the sign-in state", async () => {
+    const response = await signInThroughWorkos(workosBrowser(workos), workos, "user_anna");
+
+    const [session, signInState] = response.headers.getSetCookie();
+    expect(session).toMatch(/^wos_session=[^;]/);
+    expect(session).toMatch(/; Max-Age=34560000/);
+    expect(session).toMatch(/; Path=\/;/);
+    expect(session).toMatch(/; HttpOnly/);
+    expect(session).toMatch(/; Secure/);
+    expect(session).toMatch(/; SameSite=Lax/);
+    expect(signInState).toMatch(/^wos_sign_in=; Max-Age=0/);
+  });
+
+  it("refuses a callback without a code, as when sign-in was cancelled", async () => {
+    const browser = workosBrowser(workos);
+    const start = await browser.request("/sign-in");
+    const state = new URL(start.headers.get("Location") ?? "").searchParams.get("state") ?? "";
+
+    const response = await browser.request(
+      `/callback?${new URLSearchParams({ error: "access_denied", state })}`,
+    );
+
+    expect(response.status).toBe(400);
+  });
+
   it("returns to the page the visitor was on", async () => {
     const browser = workosBrowser(workos);
 
@@ -149,7 +192,7 @@ describe("signing out of WorkOS", () => {
     );
     expect(logout.searchParams.get("session_id")).toMatch(/^session_/);
     expect(logout.searchParams.get("return_to")).toBe(`${origin}/`);
-    expect(response.headers.getSetCookie().at(-1)).toMatch(/^wos_session=;/);
+    expect(response.headers.getSetCookie().at(-1)).toMatch(/^wos_session=; Max-Age=0/);
     expect(await (await browser.request("/meals")).text()).toMatch(/Sign in/);
   });
 
