@@ -50,6 +50,7 @@ describe("fake sign-in", () => {
   it.each([
     "https://evil.example/",
     "//evil.example/",
+    "//evil.example/meals",
     "/\\evil.example/",
     "/.//evil.example/",
     "/a/..//evil.example/",
