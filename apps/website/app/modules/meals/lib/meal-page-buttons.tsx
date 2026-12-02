@@ -12,8 +12,9 @@ import {
 import { Button } from "@workspace/ui/components/button";
 import { GlobeIcon, LockIcon, Trash2Icon } from "lucide-react";
 import { Form } from "react-router";
+import type { Visibility } from "./meal-form";
 
-export function VisibilityButton({ to }: { to: "public" | "private" }) {
+export function VisibilityButton({ to }: { to: Visibility }) {
   return (
     <Form method="post">
       <Button type="submit" variant="outline" size="sm" name="intent" value={`make-${to}`}>

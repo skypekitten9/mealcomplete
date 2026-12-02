@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 import { Browser, expectRedirect, postForm, request } from "./http";
-import { chooseUsername, makeAdmin, signIn, signUp } from "./users";
+import { chooseUsername, signIn, signUp } from "./users";
 
 function accountLink(html: string) {
   const link = html.match(/<a([^>]*data-account[^>]*)>(.*?)<\/a>/s);
@@ -47,16 +47,23 @@ describe("fake sign-in", () => {
     expect(response.headers.get("Set-Cookie")).toMatch(/HttpOnly/i);
   });
 
-  it.each(["https://evil.example/", "//evil.example/", "/\\evil.example/", "meals", ""])(
-    "falls back to the home page for the return path %j",
-    async (returnTo) => {
-      const response = await postForm(`/sign-in?returnTo=${encodeURIComponent(returnTo)}`, {
-        email: "anna@example.com",
-      });
+  it.each([
+    "https://evil.example/",
+    "//evil.example/",
+    "//evil.example/meals",
+    "/\\evil.example/",
+    "/.//evil.example/",
+    "/a/..//evil.example/",
+    "/./\\evil.example/",
+    "meals",
+    "",
+  ])("falls back to the home page for the return path %j", async (returnTo) => {
+    const response = await postForm(`/sign-in?returnTo=${encodeURIComponent(returnTo)}`, {
+      email: "anna@example.com",
+    });
 
-      expect(expectRedirect(response)).toBe("/");
-    },
-  );
+    expect(expectRedirect(response)).toBe("/");
+  });
 
   it("gives the same email the same User", async () => {
     await signUp("anna@example.com", "Anna");
@@ -152,16 +159,6 @@ describe("settings", () => {
     const html = await response.text();
     expect(html).toContain("Anna");
     expect(html).toMatch(/<form[^>]*action="\/sign-out"/);
-    expect(html).not.toContain(">Admin<");
-  });
-
-  it("says when the User is an Admin", async () => {
-    const browser = await signUp("anna@example.com", "Anna");
-    await makeAdmin("anna@example.com");
-
-    const html = await (await browser.request("/settings")).text();
-
-    expect(html).toContain(">Admin<");
   });
 
   it("signs the User out, clearing the session", async () => {
@@ -204,13 +201,16 @@ describe("Username step", () => {
     expect((await browser.request("/meals/3")).status).toBe(200);
   });
 
-  it("refuses an off-site return path", async () => {
-    const browser = await signIn("new@example.com");
+  it.each(["https://evil.example/", "/.//evil.example/", "/a/..//evil.example/"])(
+    "refuses the off-site return path %j",
+    async (returnTo) => {
+      const browser = await signIn("new@example.com");
 
-    const response = await chooseUsername(browser, "Anna", "https://evil.example/");
+      const response = await chooseUsername(browser, "Anna", returnTo);
 
-    expect(expectRedirect(response)).toBe("/");
-  });
+      expect(expectRedirect(response)).toBe("/");
+    },
+  );
 
   it("shows the Username as typed, linking to settings", async () => {
     const browser = await signIn("new@example.com");

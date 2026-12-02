@@ -3,7 +3,6 @@
  * gate, return paths) is shared and lives outside the implementations.
  */
 export interface AuthImplementation {
-  /** The signed-in WorkOS user id, or null for a visitor. */
   readUserId(request: Request): Promise<string | null>;
   /** Returns the fake sign-in form's data, or throws a redirect to a hosted sign-in page. */
   signInPage(returnTo: string): Promise<{ returnTo: string }>;
