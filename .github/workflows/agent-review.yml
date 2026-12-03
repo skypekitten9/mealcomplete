@@ -167,7 +167,7 @@ jobs:
           npm install -g @anthropic-ai/claude-code
           npm install -g agent-browser --allow-scripts=agent-browser
           agent-browser install --with-deps
-          cd apps/website && vp exec playwright install --with-deps chromium
+          cd apps/website && vp exec playwright install chromium
 
       - name: Migrate the local D1
         # For the dev server the agent screenshots. A fresh, disposable D1
