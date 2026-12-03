@@ -14,6 +14,17 @@ Test each behaviour change at the cheapest seam that can observe it, against the
 
 This rule covers product code: `apps/` and `packages/`. Dev tooling under `scripts/` is exempt.
 
+## A Module's interface takes the narrowest thing it reads
+
+A Module's server functions take only what they actually read, so the type states the dependency and a test passes exactly that.
+
+- **Inputs are data, narrowly typed.** Pass the Viewer as `{ id, isAdmin } | null`, an id as a `string`, a form as `FormData`, and a URL as a `URL`. Don't pass a route's `args`, which hides what the function reads.
+- **D1 is passed as `db`, not `context`,** when D1 is all the function needs. Tests use the real D1 from the Workers pool rather than a fake.
+- **`context` stays only in a Module that keeps per-request state there.** That means state its own middleware sets, such as auth's session and the notices. Reading it back is that Module's implementation, so callers keep passing `context` and never see what's inside.
+- **Import a collaborator; don't inject it, unless it has two adapters.** Auth's sign-in redirect is imported. The sign-in provider (WorkOS or the fake) is injected.
+
+Routes do the translation: they identify the Viewer through auth, call `getDb(context)` and pass the data in.
+
 ## Comments record what the code can't show
 
 A comment gives a reason, a constraint or a gotcha that a reader couldn't work out from the code. Names and types carry the rest, so a function whose name and signature say what it does has no doc comment.
