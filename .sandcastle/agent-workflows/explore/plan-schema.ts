@@ -6,6 +6,9 @@ export const explorePlanSchema = z
       .array(
         z.strictObject({
           number: z.number().int().describe("The issue this entry is for."),
+          tag: z
+            .enum(["easy-call", "needs-a-human", "blocked"])
+            .describe("The call. A duplicate takes the tag of the issue it duplicates."),
           duplicate_of: z
             .number()
             .int()

@@ -6,14 +6,15 @@ A label starts each one:
 
 | Label                  | On           | Workflow                   | What it does                                                                                      |
 | ---------------------- | ------------ | -------------------------- | ------------------------------------------------------------------------------------------------- |
-| `agent:explore`        | issues       | `agent-explore.yml`        | Reads every labelled issue as one batch, comments findings, closes duplicates. Writes no code.    |
-| `agent:implement`      | an issue     | `agent-implement.yml`      | Builds the issue and opens a draft PR.                                                            |
+| `agent:explore`        | issues       | `agent-explore.yml`        | Comments findings on a batch, closes duplicates, adds `agent:implement` or `needs-a-human`.       |
+| `agent:implement`      | an issue     | `agent-implement.yml`      | Builds the issue, opens a draft PR and adds `agent:review` to it.                                 |
 | `agent:review`         | a PR         | `agent-review.yml`         | Reviews against `CODING_STANDARDS.md` and the issue it closes, commits fixes, marks the PR ready. |
 | `agent:implement-spec` | a spec issue | `agent-implement-spec.yml` | Cuts the spec into `spec:<n>` tickets, then builds them one by one, each into a draft PR.         |
 
-The usual path is `agent:explore`, read the comment, then `agent:implement`. The factory sets
-`agent:in-progress` while it runs and `agent:blocked` when a run fails. Re-add the trigger label to
-retry. Each workflow's header comment explains its design and its token handling.
+The usual path is `agent:explore`. An easy call then runs through implement and review on its own
+and waits for you at the merge; anything else gets `needs-a-human`, so read the comment, settle it,
+then label `agent:implement`. The factory sets `agent:in-progress` while it runs and `agent:blocked`
+when a run fails. Re-add the trigger label to retry. Each workflow's header comment explains its design and its token handling.
 
 ## One-time setup
 
