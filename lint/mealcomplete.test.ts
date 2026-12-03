@@ -15,6 +15,8 @@ tester.run("no-comments", noComments, {
     "/* oxlint-disable */\nconst meal = 1;",
     "// eslint-disable-next-line no-console\nconsole.log(1);",
     "/* eslint-enable */",
+    "// oxlint-enable no-console",
+    "// eslint-disable-line no-console",
     "// @ts-expect-error the value is a number\nconst meal = 1;",
     "// @ts-ignore\nconst meal = 1;",
     "// @ts-check",
@@ -89,6 +91,26 @@ tester.run("no-comments", noComments, {
     },
     {
       code: "/** @typedef {string} Meal */",
+      errors: [{ messageId: "noComments" }],
+    },
+    {
+      code: "// oxlint-disabled because the rule is noisy",
+      errors: [{ messageId: "noComments" }],
+    },
+    {
+      code: "// prettier-ignored lines read badly",
+      errors: [{ messageId: "noComments" }],
+    },
+    {
+      code: "// Stryker disabled here",
+      errors: [{ messageId: "noComments" }],
+    },
+    {
+      code: "/** @type {Meal} the meal the page shows */",
+      errors: [{ messageId: "noComments" }],
+    },
+    {
+      code: "/**\n * @type {Meal}\n * The meal the page shows.\n */",
       errors: [{ messageId: "noComments" }],
     },
     {

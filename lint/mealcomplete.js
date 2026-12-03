@@ -79,7 +79,7 @@ const noDuplicateSiblingKey = defineRule({
 });
 
 const toolDirective =
-  /^(?:(?:oxlint|eslint)-(?:disable|enable)|@ts-(?:expect-error|ignore|nocheck|check)\b|@vitest-environment\b|@jsxImportSource\b|[#@]__PURE__|prettier-ignore|oxfmt-ignore|istanbul ignore|v8 ignore|c8 ignore|Stryker (?:disable|restore)|@type \{|@satisfies \{)/;
+  /^(?:(?:(?:oxlint|eslint)-(?:disable|enable)(?:-next-line|-line)?|@ts-(?:expect-error|ignore|nocheck|check)|@vitest-environment|@jsxImportSource|[#@]__PURE__|prettier-ignore|oxfmt-ignore|(?:istanbul|v8|c8) ignore|Stryker (?:disable|restore))(?![\w-])|@(?:type|satisfies) \{[^\n]*\}\s*$)/;
 
 function isToolDirective(comment) {
   if (comment.type === "Line" && comment.value.startsWith("/ <reference")) return true;
