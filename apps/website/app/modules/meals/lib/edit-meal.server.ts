@@ -28,10 +28,6 @@ export async function findMealToEdit(
   return { id: found.id, name: found.name, values, asAdmin: found.can.adminBanner !== null };
 }
 
-/**
- * The Edit Meal form's action. Responds 400 with per-field errors and what was typed, or replaces
- * the Meal and redirects to its page with a notice.
- */
 export async function saveMeal(
   context: Readonly<RouterContextProvider>,
   editor: Editor,
@@ -47,7 +43,6 @@ export async function saveMeal(
   const visibility = visibilityAfterEdit(editor, target, result.meal.visibility);
 
   const db = getDb(context);
-  // One batch, which D1 runs as a transaction, so a Meal never ends up half saved.
   await db.batch([
     db.update(meal).set({ name, description, visibility }).where(eq(meal.id, id)),
     db.delete(ingredient).where(eq(ingredient.mealId, id)),

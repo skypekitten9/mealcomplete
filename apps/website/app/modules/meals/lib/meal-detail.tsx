@@ -24,7 +24,6 @@ export function MealDetail({ meal }: { meal: Meal }) {
       </div>
 
       <div className="grid gap-4 md:grid-cols-[18rem_1fr] md:items-start">
-        {/* Keyed on the Meal so ticks don't carry over when navigating to another Meal; the prefixes keep the two sibling keys distinct. */}
         <Ingredients key={`ingredients-${meal.id}`} ingredients={meal.ingredients} />
         {meal.recipe ? (
           <Steps key={`steps-${meal.id}`} steps={meal.recipe.steps} />
@@ -69,7 +68,6 @@ function Ingredients({ ingredients }: { ingredients: string[] }) {
           {ingredients.map((text, index) => {
             const isTicked = ticked.has(index);
             return (
-              // Ingredients are free text, so two can read the same; the position is the identity.
               <li key={index}>
                 <label className="flex cursor-pointer items-start gap-2 rounded-md p-1 hover:bg-muted">
                   <Checkbox
@@ -101,7 +99,6 @@ function Steps({ steps }: { steps: string[] }) {
           <li key={index}>
             <Card size="sm" className={cn("relative transition-opacity", isTicked && "opacity-50")}>
               <CardContent>
-                {/* The ::after overlay stretches the button over the whole Card, so a tap anywhere marks the Step. */}
                 <button
                   type="button"
                   aria-pressed={isTicked}

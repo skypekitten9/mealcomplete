@@ -21,15 +21,12 @@ function workosConfig(env: Env): WorkosConfig {
   if (missing.length > 0) {
     throw new Error(`WorkOS is missing ${missing.map(([name]) => name).join(", ")}`);
   }
-  // WorkOS's session sealing needs at least 32 characters; failing here says why.
   if (config.cookiePassword!.length < 32) {
     throw new Error("WORKOS_COOKIE_PASSWORD must be at least 32 characters");
   }
   return config as WorkosConfig;
 }
 
-// One per isolate, so the JWKS that access tokens are checked against is fetched once, not per
-// request. Keyed by the config, which differs between tests.
 let cached: { key: string; auth: AuthImplementation } | undefined;
 
 export function workosAuth(env: Env): AuthImplementation {
@@ -39,8 +36,6 @@ export function workosAuth(env: Env): AuthImplementation {
   return cached.auth;
 }
 
-// The sealed WorkOS session: encrypted with the cookie password, so it can't be read or forged.
-// Browsers cap a cookie's life at 400 days; WorkOS's own session length decides when it ends.
 const sessionCookie = createCookie("wos_session", {
   path: "/",
   httpOnly: true,
@@ -49,11 +44,6 @@ const sessionCookie = createCookie("wos_session", {
   maxAge: 400 * 24 * 60 * 60,
 });
 
-/**
- * Ties the callback to a sign-in this browser started, so nobody can sign a visitor into their own
- * account by sending them a callback link. Also carries the return path, which the state would
- * otherwise have to.
- */
 function signInCookie(cookiePassword: string) {
   return createCookie("wos_sign_in", {
     path: "/callback",
@@ -76,8 +66,6 @@ interface PendingSignIn {
 }
 
 function createWorkosAuth(config: WorkosConfig): AuthImplementation {
-  // No retries: they'd back off for seconds while a visitor waits on a page. A failed call answers
-  // "try again" instead, and the visitor's retry is the retry.
   const { userManagement } = new WorkOS(config.apiKey, {
     clientId: config.clientId,
     maxRetries: 0,
@@ -92,12 +80,10 @@ function createWorkosAuth(config: WorkosConfig): AuthImplementation {
     return typeof state === "string" ? { state, returnTo: safeReturnPath(returnTo) } : null;
   }
 
-  /** A cookie that can't be unsealed (say, after the cookie password changed) is unreadable. */
   async function loadSession(request: Request): Promise<CookieSession | "none" | "unreadable"> {
     const sessionData: unknown = await sessionCookie.parse(request.headers.get("Cookie"));
     if (typeof sessionData !== "string") return "none";
     const options = { sessionData, cookiePassword: config.cookiePassword };
-    // Unsealing with the wrong password comes back empty rather than failing.
     const unsealed = await userManagement.getSessionFromCookie(options).catch(() => undefined);
     if (!unsealed?.accessToken) return "unreadable";
     return userManagement.loadSealedSession(options);
@@ -123,14 +109,11 @@ function createWorkosAuth(config: WorkosConfig): AuthImplementation {
       if (session === "unreadable")
         return { userId: null, headers: await this.endSession(request) };
 
-      // The cookie unsealed, so anything thrown from here on is WorkOS (or its keys) being out of
-      // reach, which keeps the session for the next try.
       const current = await session.authenticate().catch((error: unknown) => {
         throw unavailable(error);
       });
       if (current.authenticated) return { userId: current.user.id, headers: new Headers() };
 
-      // An expired access token is no reason to sign anyone out: only an ended session is.
       const refreshed =
         current.reason === "invalid_jwt"
           ? await session.refresh().catch((error: unknown) => {
@@ -175,7 +158,6 @@ function createWorkosAuth(config: WorkosConfig): AuthImplementation {
       const headers = await this.endSession(request);
       const session = await loadSession(request);
       if (typeof session === "string") return redirect("/", { headers });
-      // Works with an expired access token too: WorkOS only needs the session id from it.
       return redirect(await session.getLogoutUrl({ returnTo: home }), { headers });
     },
 

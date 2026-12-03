@@ -21,7 +21,6 @@ function text(html: string) {
     .replace(/\s+/g, " ");
 }
 
-/** The text of every link to href, in page order. */
 function linkTexts(html: string, href: string) {
   const escaped = href.replace(/[?]/g, "\\?");
   return [...html.matchAll(new RegExp(`<a[^>]*href="${escaped}"[^>]*>(.*?)</a>`, "gs"))].map(

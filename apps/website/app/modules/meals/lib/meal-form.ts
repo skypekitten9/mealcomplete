@@ -9,7 +9,6 @@ export const mealLimits = {
 
 export type Visibility = "private" | "public";
 
-/** What the form submitted, as typed, so a rejected form can show it again. */
 export interface MealFormValues {
   name: string;
   description: string;
@@ -48,7 +47,6 @@ export function readMealForm(form: FormData): MealFormValues {
     description: text("description"),
     ingredients: texts(form, "ingredient"),
     steps: texts(form, "step"),
-    // Anything but an explicit "public" keeps the Meal private, so publishing is deliberate.
     visibility: form.get("visibility") === "public" ? "public" : "private",
   };
 }

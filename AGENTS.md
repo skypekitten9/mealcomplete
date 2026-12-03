@@ -24,7 +24,7 @@ release. Add a tool name to select part of the graph. For example, run
 ## Review Checklist
 
 - [ ] Run `vp install` after pulling remote changes and before getting started.
-- [ ] Run `vp check` and `vp test` to format, lint, type check and test changes.
+- [ ] Run `vp run check` and `vp test` to format, lint, type check and test changes. `vp run check` generates the route types first, then runs `vp check`.
 - [ ] Check if there are `vite.config.ts` tasks or `package.json` scripts necessary for validation, run via `vp run <script>`.
 - [ ] If setup, runtime, or package-manager behavior looks wrong, run `vp env doctor` and include its output when asking for help.
 
@@ -46,7 +46,7 @@ Delegate read-only legwork whose answer you need but whose transcript you don't,
 
 ## Review before reporting a change complete
 
-1. `vp check`
+1. `vp run check`
 2. `vp test`
 3. `vp run test:mutation` (requires `jq`)
 

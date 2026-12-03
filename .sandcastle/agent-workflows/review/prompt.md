@@ -9,7 +9,7 @@ Review the pull request with the code-review skill, .agents/skills/code-review/S
 
 Leave the human reviewer as little as possible. Fix every finding you can on
 `{{BRANCH}}`, and commit each fix through the pre-commit hook: no
-`--no-verify`, no `VP_GIT_HOOKS=0`, no edits to `.vite-hooks/`. `vp check` and
+`--no-verify`, no `VP_GIT_HOOKS=0`, no edits to `.vite-hooks/`. `vp run check` and
 `vp test` must pass after your last commit. The workflow pushes your commits.
 Leave `.github/` untouched.
 

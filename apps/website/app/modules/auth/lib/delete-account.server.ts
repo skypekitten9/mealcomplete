@@ -17,8 +17,6 @@ export async function deleteAccount(context: Readonly<RouterContextProvider>, re
     return refused("mismatch", 400);
   }
 
-  // The identity provider goes first: if it fails, nothing has been deleted and the User can retry.
-  // If D1 fails after it succeeded, an Admin cleans up the row by hand (an accepted risk).
   try {
     await implementation.deleteUser(user.id);
   } catch (error) {
@@ -26,7 +24,6 @@ export async function deleteAccount(context: Readonly<RouterContextProvider>, re
     return refused("failed", 502);
   }
 
-  // The Meals, and their Ingredients and Steps, go with the row through ON DELETE CASCADE.
   const db = getDb(context);
   await db.batch([db.delete(userTable).where(eq(userTable.id, user.id))]);
 

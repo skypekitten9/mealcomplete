@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "ready": "vp check && vp run -r lint:boundaries && vp run -r test && vp run -r build && vp run -r test:e2e",
+    "ready": "vp run check && vp run -r lint:boundaries && vp run -r test && vp run -r build && vp run -r test:e2e",
     "dev": "vp run website#dev",
     "prepare": "vp config"
   },

@@ -4,7 +4,6 @@ import { request } from "./http";
 import { insertMeal } from "./meals";
 import { signUp } from "./users";
 
-/** The names on the Meal cards, in page order. */
 function cardNames(html: string) {
   return [...html.matchAll(/<a[^>]*href="\/meals\/\d+"[^>]*>.*?<\/a>/gs)].map(
     ([card]) => /data-slot="card-title"[^>]*>(.*?)<\/div>/s.exec(card)?.[1] ?? "",
@@ -22,7 +21,6 @@ describe("searching the Meal list", () => {
 
   it("matches any of the Meal's Ingredients, listing each Meal once", async () => {
     expect(await names("/meals?q=BERRIES")).toEqual(["Greek yoghurt bowl", "Overnight oats"]);
-    // Spaghetti bolognese has two Ingredients with tomato in them.
     expect(await names("/meals?q=tomato")).toEqual(["Chickpea curry", "Spaghetti bolognese"]);
   });
 
@@ -50,7 +48,6 @@ async function addPublicMeal(name: string, createdAt?: number) {
 describe("sorting the Meal list", () => {
   it("is A–Z by default, ignoring capitals, with same-named Meals in id order", async () => {
     await signUp("anna@example.com", "Anna");
-    // In byte order "Soup" comes before "soup"; ignoring capitals, the earlier id goes first.
     for (const name of ["Zucchini bake", "soup", "Soup", "apple pie"]) await addPublicMeal(name);
     const expected = [
       "apple pie",
@@ -75,7 +72,6 @@ describe("sorting the Meal list", () => {
     await addPublicMeal("Tied second", 5000);
     await addPublicMeal("From the future", 9_999_999_999);
 
-    // The Built-in Meals were all created when the database was migrated, in id order.
     expect(await names("/meals?sort=newest")).toEqual([
       "From the future",
       "Overnight oats",
@@ -98,7 +94,6 @@ function text(html: string) {
     .replace(/\s+/g, " ");
 }
 
-/** Where the "Show more Meals" link points, or null without one. */
 function nextPage(html: string) {
   const link = /<a[^>]*href="([^"]*)"[^>]*>(?:(?!<\/a>).)*Show more Meals/s.exec(html);
   return link?.[1]?.replace(/&amp;/g, "&") ?? null;

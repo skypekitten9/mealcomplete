@@ -1,7 +1,5 @@
 import { z } from "zod";
 
-// The plan the explore run hands back. The apply job in agent-explore.yml
-// checks the whole plan, then does what it says.
 export const explorePlanSchema = z
   .strictObject({
     issues: z

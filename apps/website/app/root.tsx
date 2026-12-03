@@ -30,10 +30,8 @@ export async function loader({ request, context }: Route.LoaderArgs) {
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const theme = useDocumentTheme();
-  // Undefined when an error page renders without the root loader's data.
   const notice = useRouteLoaderData<typeof loader>("root")?.notice ?? null;
   return (
-    // The head script may add the `dark` class before hydration when the theme is "system".
     <html
       lang="en"
       data-theme={theme}

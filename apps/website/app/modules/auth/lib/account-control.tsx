@@ -5,8 +5,6 @@ import type { Account } from "./account";
 import { withReturnPath } from "./return-path";
 
 export function AccountControl() {
-  // The root loader returns `{ account: getAccount(context) }`. Typed here rather than imported
-  // from root.tsx, so the Module doesn't depend on the app that uses it.
   const account = useRouteLoaderData<{ account?: Account }>("root")?.account;
   const location = useLocation();
 

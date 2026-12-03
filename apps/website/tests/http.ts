@@ -5,11 +5,9 @@ import worker from "../workers/app";
 export const origin = "https://mealcomplete.test";
 
 export function request(path: string, init?: RequestInit) {
-  // Redirects come back as responses, so tests can check their targets and cookies.
   return exports.default.fetch(`${origin}${path}`, { redirect: "manual", ...init });
 }
 
-/** Sends a request through the Worker's fetch handler with other bindings, as a deploy would. */
 export function requestWith(bindings: Partial<Env>, path: string, init?: RequestInit) {
   const request = new Request(`${origin}${path}`, { redirect: "manual", ...init });
   return worker.fetch(
@@ -19,14 +17,12 @@ export function requestWith(bindings: Partial<Env>, path: string, init?: Request
   );
 }
 
-/** Form fields; pass URLSearchParams to repeat a field, as the rows of a list do. */
 export type FormFields = Record<string, string> | URLSearchParams;
 
 export function postForm(path: string, fields: FormFields, init?: RequestInit) {
   return request(path, { ...init, method: "POST", body: new URLSearchParams(fields) });
 }
 
-/** A browser's cookie jar: each request sends the cookies earlier responses set. */
 export class Browser {
   private cookies = new Map<string, string>();
 
@@ -61,7 +57,6 @@ export class Browser {
   }
 }
 
-/** The redirect's target, as a path when it stays on this site. */
 export function expectRedirect(response: Response) {
   if (response.status < 300 || response.status >= 400) {
     throw new Error(`Expected a redirect, got ${response.status}`);

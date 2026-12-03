@@ -9,7 +9,6 @@ export function authImplementation(env: Env): AuthImplementation | null {
     }
     return fakeAuth;
   }
-  // The secret decides, not the vars: those are in wrangler.jsonc, so every environment has them.
   if (env.WORKOS_API_KEY) return workosAuth(env);
   return null;
 }
