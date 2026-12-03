@@ -18,6 +18,8 @@ jobs:
   check:
     name: Check and test
     runs-on: ubuntu-latest
+    # A stalled download fails the job here rather than running to GitHub's 6-hour default.
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: voidzero-dev/setup-vp@v1.22.0
@@ -32,11 +34,12 @@ jobs:
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
-      # --with-deps installs Chromium's system libraries, which the cache doesn't hold, so it runs on
-      # a cache hit too; the browser download is skipped then.
+      # No --with-deps: the runner image already has Chromium's system libraries, and the apt step it
+      # adds only fetched fonts and upgrades, sometimes stalling for minutes on a slow Ubuntu mirror.
+      # A missing library makes Playwright fail at launch, naming it.
       - name: Install Chromium
         working-directory: apps/website
-        run: vp exec playwright install --with-deps chromium
+        run: vp exec playwright install chromium
       - run: vp test
       - name: Build
         run: vp run website#build
