@@ -33,10 +33,10 @@ const config = {
   // `patches/@stryker-mutator__vitest-runner@10.1.1.patch` makes it respect the setting. Without
   // the patch, a mutant runs ~1 test. Untested code therefore shows as Survived, not NoCoverage.
   coverageAnalysis: "off",
-  // Stryker's default (cores - 1), capped at 4. Each runner boots its own Vitest and workerd, and
-  // mostly waits on workerd: measured on 16 cores, 15 runners pinned the CPU near 100% and finished
-  // only seconds ahead of 4. Small CI runners (2-4 vCPU) still get the default, not oversubscribed.
-  concurrency: Math.min(4, Math.max(1, availableParallelism() - 1)),
+  // Stryker's default (cores - 1), capped at 12. Each runner boots its own Vitest and workerd: on 16
+  // cores, the uncapped 15 runners pinned the CPU near 100% and made the machine lag, while 4 ran
+  // too slowly. Small CI runners (2-4 vCPU) still get the default, not oversubscribed.
+  concurrency: Math.min(12, Math.max(1, availableParallelism() - 1)),
   // Each runner's first mutant pays the website's cold start, which overruns a budget measured on
   // the warm dry run. A Timeout counts as killed, so a tight budget hides survivors.
   timeoutMS: 20_000,
