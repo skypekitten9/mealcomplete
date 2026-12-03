@@ -49,7 +49,6 @@ describe("the Admin banner", () => {
     expect(text(html)).toContain("Admin: this Meal belongs to Anna. They won't be notified.");
     expect(editLinks(html)).toHaveLength(1);
     expect(intentButtons(html)).toEqual(["make-private"]);
-    // Remove opens a confirmation first, so its form only renders once the dialog is open.
     expect(text(html)).toContain("Remove");
     expect(text(html)).not.toContain("Delete");
   });

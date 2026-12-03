@@ -6,10 +6,6 @@ import { redirectWithNotice } from "~/modules/notices/index.server";
 import { listRows } from "./list-rows.server";
 import { readMealForm, validateMealForm } from "./meal-form";
 
-/**
- * The New Meal form's action. Responds 400 with per-field errors and what was typed, or creates
- * the Meal, owned by `owner`, and redirects to its page with a notice.
- */
 export async function createMeal(
   context: Readonly<RouterContextProvider>,
   owner: { id: string },
@@ -20,8 +16,6 @@ export async function createMeal(
   const { name, description, ingredients, steps, visibility } = result.meal;
 
   const db = getDb(context);
-  // One batch, so a Meal is never left without its Ingredients. The batch runs as a transaction
-  // and SQLite gives a new row the highest id, so max(id) is the Meal the batch just inserted.
   const newMealId = sql`(select max(${meal.id}) from ${meal})`;
   const [[created]] = await db.batch([
     db

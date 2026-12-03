@@ -25,6 +25,6 @@ A Module's server functions take only what they actually read, so the type state
 
 Routes do the translation: they identify the Viewer through auth, call `getDb(context)` and pass the data in.
 
-## Comments record what the code can't show
+## Code carries no comments
 
-A comment gives a reason, a constraint or a gotcha that a reader couldn't work out from the code. Names and types carry the rest, so a function whose name and signature say what it does has no doc comment.
+The `mealcomplete/no-comments` lint rule rejects every comment except tool directives such as `oxlint-disable` and `@ts-expect-error`. Reasons belong in an ADR, `GLOSSARY.md`, the spec or the PR description.

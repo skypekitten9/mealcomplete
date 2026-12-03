@@ -109,7 +109,6 @@ describe("a private Meal", () => {
   it("returns the same 404 page as a Meal that doesn't exist", async () => {
     const { id } = await annasPrivateMeal();
 
-    // The pages differ only where they name the path asked for.
     const withoutPath = (html: string, path: string) =>
       html.replaceAll(encodeURIComponent(path), "PATH").replaceAll(path, "PATH");
     const hidden = await request(`/meals/${id}`);

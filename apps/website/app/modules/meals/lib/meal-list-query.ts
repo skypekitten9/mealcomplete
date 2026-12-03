@@ -10,7 +10,6 @@ export type MealListQuery = {
 
 export const MEAL_PAGE_SIZE = 24;
 
-// Unknown values fall back to the defaults, so a hand-edited URL still shows a list.
 export function readMealListQuery(url: string): MealListQuery {
   const params = new URL(url).searchParams;
   const offset = params.get("offset") ?? "";
@@ -22,7 +21,6 @@ export function readMealListQuery(url: string): MealListQuery {
   };
 }
 
-/** The list's URL for a query, leaving defaults out. */
 export function mealListPath({ tab, search, sort, offset }: MealListQuery) {
   const params = new URLSearchParams();
   if (tab === "mine") params.set("tab", tab);

@@ -13,10 +13,6 @@ export function parseMealId(param: string) {
   return /^\d+$/.test(param) && Number.isSafeInteger(id) ? id : null;
 }
 
-/**
- * Takes the raw `:id` route param. Returns null alike for a malformed id, a missing Meal and a
- * Meal the viewer may not see, so a private Meal's existence isn't revealed.
- */
 export async function findMealRow(
   context: Readonly<RouterContextProvider>,
   viewer: Viewer,
@@ -40,8 +36,6 @@ export async function findMealRow(
   return mealRow && canView(viewer, mealRow) ? mealRow : null;
 }
 
-// Changing a Meal the viewer can't see is 404, like a missing one; changing one they see but may
-// not change is 403.
 export function orNotFound<T>(found: T | null): T {
   if (found === null) throw new Response("Not Found", { status: 404 });
   return found;
@@ -51,7 +45,6 @@ export function allowedOrForbidden(allowed: boolean) {
   if (!allowed) throw new Response("Forbidden", { status: 403 });
 }
 
-/** Like findMealRow, with the creator, ingredients, recipe and what the viewer may do. */
 export async function findMeal(
   context: Readonly<RouterContextProvider>,
   viewer: Viewer,
@@ -81,7 +74,6 @@ export async function findMeal(
     description: mealRow.description,
     creator: creatorFor(viewer, mealRow),
     visibility: mealRow.visibility,
-    // What the viewer may do, so the page never derives permissions on its own.
     can: mealPermissions(viewer, mealRow),
     ingredients: ingredients.map((row) => row.text),
     recipe: hasRecipe(steps.length) ? { steps: steps.map((row) => row.text) } : null,

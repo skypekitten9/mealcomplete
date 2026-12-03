@@ -11,9 +11,6 @@ import { reviewSchema } from "./review-schema.ts";
 
 const BASE_REF = required("BASE_REF");
 
-// The agent fixes and commits, writes the verdict file, and hands back the
-// findings it left. The workflow pushes the commits, posts the verdict and
-// the inline comments, and marks the PR ready.
 const result = await runWithExtraction({
   name: "review",
   agent: claudeAgent(),
@@ -32,7 +29,6 @@ const result = await runWithExtraction({
 const git = (...args: string[]): string =>
   execFileSync("git", args, { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
 
-// The diff after the agent's commits: the comments land on that.
 const hunks = diffLines(git("diff", `origin/${BASE_REF}...HEAD`));
 const { comments: found }: z.infer<typeof reviewSchema> = result.output;
 const comments = found.filter(({ path: file, line }) => {
@@ -41,7 +37,6 @@ const comments = found.filter(({ path: file, line }) => {
   return false;
 });
 
-// The request body for POST /repos/{owner}/{repo}/pulls/{n}/reviews.
 writeJson("review-comments.json", {
   commit_id: git("rev-parse", "HEAD").trim(),
   event: "COMMENT",

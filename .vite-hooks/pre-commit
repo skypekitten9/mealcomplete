@@ -3,5 +3,8 @@ if [ "$(git symbolic-ref --short -q HEAD)" = "main" ]; then
   exit 1
 fi
 vp staged
+if git diff --cached --name-only | grep -q '^apps/website/app/'; then
+  vp run website#lint:boundaries
+fi
 # After vp staged, so sizes are measured on the formatted files.
 sh .vite-hooks/check-file-tokens.sh

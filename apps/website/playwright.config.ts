@@ -12,7 +12,6 @@ export default defineConfig({
     command: "sh e2e/serve-built-app.sh",
     url: `http://localhost:${port}/health`,
     env: { PORT: String(port), WRANGLER_SEND_METRICS: "false" },
-    // Always a fresh server: reusing one could mean an old build or a database a test has changed.
     reuseExistingServer: false,
   },
 });

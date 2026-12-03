@@ -1,0 +1,121 @@
+import { RuleTester } from "vite-plus/lint/plugins-dev";
+import { describe, it } from "vite-plus/test";
+import plugin from "./mealcomplete.js";
+
+RuleTester.describe = describe;
+RuleTester.it = it;
+
+const noComments = plugin.rules["no-comments"];
+const tester = new RuleTester();
+
+tester.run("no-comments", noComments, {
+  valid: [
+    "const meal = 1;",
+    "// oxlint-disable-next-line no-console\nconsole.log(1);",
+    "/* oxlint-disable */\nconst meal = 1;",
+    "// eslint-disable-next-line no-console\nconsole.log(1);",
+    "/* eslint-enable */",
+    "// oxlint-enable no-console",
+    "// eslint-disable-line no-console",
+    "// @ts-expect-error the value is a number\nconst meal = 1;",
+    "// @ts-ignore\nconst meal = 1;",
+    "// @ts-check",
+    "// @ts-nocheck",
+    "// @vitest-environment node",
+    "/** @vitest-environment node */",
+    '/// <reference types="vite/client" />',
+    "/** @jsxImportSource react */",
+    "const meal = /* @__PURE__ */ make();",
+    "const meal = /* #__PURE__ */ make();",
+    "// prettier-ignore\nconst meal = [1,2];",
+    "// oxfmt-ignore\nconst meal = [1,2];",
+    "/* istanbul ignore next */",
+    "/* v8 ignore next */",
+    "/* c8 ignore next */",
+    "// Stryker disable next-line all",
+    "// Stryker restore all",
+    "/** @type {import('vite').UserConfig} */\nexport default {};",
+    "/** @satisfies {Record<string, number>} */\nexport default {};",
+    "const url = 'https://example.com/path';",
+    "const pattern = /a\\/\\/b/;",
+    "const text = `// not a comment`;",
+  ],
+  invalid: [
+    {
+      code: "// A reason\nconst meal = 1;",
+      errors: [{ messageId: "noComments", line: 1, column: 0, endLine: 1, endColumn: 11 }],
+    },
+    {
+      code: "/** Loads a Meal. */\nexport function load() {}",
+      errors: [{ messageId: "noComments", line: 1, column: 0 }],
+    },
+    {
+      code: "const meal = 1; // trailing",
+      errors: [{ messageId: "noComments", line: 1, column: 16 }],
+    },
+    {
+      code: "/*\n * Several\n * lines\n */",
+      errors: [{ messageId: "noComments", line: 1, column: 0, endLine: 4, endColumn: 3 }],
+    },
+    {
+      code: "const el = <div>{/* in JSX */}</div>;",
+      filename: "meal.tsx",
+      errors: [{ messageId: "noComments" }],
+    },
+    {
+      code: "// First\n// Second\nconst meal = 1;",
+      errors: [
+        { messageId: "noComments", line: 1 },
+        { messageId: "noComments", line: 2 },
+      ],
+    },
+    {
+      code: "// TODO oxlint-disable later",
+      errors: [{ messageId: "noComments" }],
+    },
+    {
+      code: "// see @ts-ignore below",
+      errors: [{ messageId: "noComments" }],
+    },
+    {
+      code: "// / <reference is quoted here",
+      errors: [{ messageId: "noComments" }],
+    },
+    {
+      code: "/* / <reference types='vite/client' /> */",
+      errors: [{ messageId: "noComments" }],
+    },
+    {
+      code: "// oxlint is the linter",
+      errors: [{ messageId: "noComments" }],
+    },
+    {
+      code: "/** @typedef {string} Meal */",
+      errors: [{ messageId: "noComments" }],
+    },
+    {
+      code: "// oxlint-disabled because the rule is noisy",
+      errors: [{ messageId: "noComments" }],
+    },
+    {
+      code: "// prettier-ignored lines read badly",
+      errors: [{ messageId: "noComments" }],
+    },
+    {
+      code: "// Stryker disabled here",
+      errors: [{ messageId: "noComments" }],
+    },
+    {
+      code: "/** @type {Meal} the meal the page shows */",
+      errors: [{ messageId: "noComments" }],
+    },
+    {
+      code: "/**\n * @type {Meal}\n * The meal the page shows.\n */",
+      errors: [{ messageId: "noComments" }],
+    },
+    {
+      code: "// @ts-checked",
+      errors: [{ messageId: "noComments" }],
+    },
+  ],
+});

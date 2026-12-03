@@ -4,8 +4,6 @@ import { expectRedirect, postForm, request } from "./http";
 import { createMeal } from "./meals";
 import { changeUsername, chooseUsername, deleteAccount, signIn, signUp } from "./users";
 
-// What a deleted account leaves behind can't be seen over HTTP, so it's read from D1. Built-in
-// Meals and their rows are left out.
 async function rowCounts() {
   const builtIn = "(SELECT id FROM meal WHERE created_by IS NULL)";
   return env.DB.prepare(
