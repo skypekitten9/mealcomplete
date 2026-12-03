@@ -28,6 +28,7 @@ jobs:
           node-version: "24"
           cache: true
       - run: vp check
+      - run: vp run -r lint:boundaries
       # Keyed on the lockfile, which pins the Playwright version and so the Chromium build.
       - name: Cache Playwright's Chromium
         uses: actions/cache@v6.1.0
