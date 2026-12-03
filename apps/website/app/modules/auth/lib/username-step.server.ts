@@ -11,7 +11,6 @@ import type { UsernameRejection } from "./username-messages";
 
 type Context = Readonly<RouterContextProvider>;
 
-/** The signed-in user id of someone who still has to pick a Username. */
 function pendingUserId(context: Context, request: Request) {
   const { userId, user, path } = authState(context);
   if (!userId) throw redirect(withReturnPath("/sign-in", path));
@@ -24,10 +23,6 @@ export function usernameStep(context: Context, request: Request) {
   return null;
 }
 
-/**
- * Picks the Username on the Username step, or changes it for a User who has one (from settings,
- * where they stay). The same rules apply to both.
- */
 export async function chooseUsername(context: Context, request: Request) {
   const { user } = authState(context);
   const id = user ? user.id : pendingUserId(context, request);
@@ -36,7 +31,6 @@ export async function chooseUsername(context: Context, request: Request) {
   if (!check.ok) return rejected(check.reason, typed);
 
   const db = getDb(context);
-  // A User may change only the capitals of their own Username.
   const taken = await db
     .select({ id: userTable.id })
     .from(userTable)
@@ -44,7 +38,6 @@ export async function chooseUsername(context: Context, request: Request) {
     .get();
   if (taken) return rejected("taken", typed);
 
-  // The unique index still guards against two Users picking the same name at the same moment.
   try {
     if (user) {
       await db.update(userTable).set({ username: check.username }).where(eq(userTable.id, id));

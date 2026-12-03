@@ -1,6 +1,5 @@
 import { definePlugin, defineRule } from "vite-plus/lint/plugins";
 
-// Matches a Tailwind arbitrary colour value such as `text-[oklch(0.7_0.13_166)]` or `bg-[#fff]`.
 const arbitraryColor = /-\[(?:#|(?:oklch|oklab|lch|lab|rgba?|hsla?|color)\()/;
 
 const noArbitraryColor = defineRule({
@@ -25,7 +24,6 @@ const noArbitraryColor = defineRule({
   },
 });
 
-// `??` is a LogicalExpression too, so it is covered alongside `&&` and `||`.
 function renderedElements(expression) {
   switch (expression.type) {
     case "JSXElement":
@@ -52,7 +50,6 @@ function keyAttribute(element) {
   );
 }
 
-// `react/jsx-key` only compares keys of elements in an array, so siblings written out in JSX slip past it.
 const noDuplicateSiblingKey = defineRule({
   meta: {
     messages: {
@@ -64,7 +61,6 @@ const noDuplicateSiblingKey = defineRule({
     const check = (node) => {
       const seen = new Set();
       for (const child of node.children) {
-        // The branches of one conditional fill the same slot, so they may share a key with each other.
         const slotKeys = new Set();
         for (const element of renderedElements(child)) {
           const attribute = keyAttribute(element);
@@ -82,10 +78,37 @@ const noDuplicateSiblingKey = defineRule({
   },
 });
 
+const toolDirective =
+  /^(?:(?:(?:oxlint|eslint)-(?:disable|enable)(?:-next-line|-line)?|@ts-(?:expect-error|ignore|nocheck|check)|@vitest-environment|@jsxImportSource|[#@]__PURE__|prettier-ignore|oxfmt-ignore|(?:istanbul|v8|c8) ignore|Stryker (?:disable|restore))(?![\w-])|@(?:type|satisfies) \{[^\n]*\}\s*$)/;
+
+function isToolDirective(comment) {
+  if (comment.type === "Line" && comment.value.startsWith("/ <reference")) return true;
+  return toolDirective.test(comment.value.replace(/^\*?\s*/, ""));
+}
+
+const noComments = defineRule({
+  meta: {
+    messages: {
+      noComments:
+        "Code carries no comments. Put the reason in an ADR, GLOSSARY.md, the spec or the PR description.",
+    },
+  },
+  create(context) {
+    return {
+      Program() {
+        for (const comment of context.sourceCode.getAllComments()) {
+          if (!isToolDirective(comment)) context.report({ node: comment, messageId: "noComments" });
+        }
+      },
+    };
+  },
+});
+
 export default definePlugin({
   meta: { name: "mealcomplete" },
   rules: {
     "no-arbitrary-color": noArbitraryColor,
     "no-duplicate-sibling-key": noDuplicateSiblingKey,
+    "no-comments": noComments,
   },
 });

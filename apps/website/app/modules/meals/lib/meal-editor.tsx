@@ -20,7 +20,6 @@ import { Form, Link } from "react-router";
 import { type MealFormErrors, type MealFormValues, mealLimits } from "./meal-form";
 import { MealsLayout } from "./meals-layout";
 
-/** The page around the Meal form, shared by New Meal and Edit Meal. */
 export function MealEditor({
   title,
   breadcrumb,
@@ -37,9 +36,7 @@ export function MealEditor({
   errors?: MealFormErrors;
   submitLabel: string;
   cancelTo: string;
-  /** The Username public Meals are shown with; leave out to hide the visibility choice. */
   visibilityFor?: string;
-  /** Shown under the title, such as a note for an Admin. */
   children?: ReactNode;
 }) {
   return (
@@ -171,7 +168,6 @@ function RowList({
 }: {
   legend: string;
   hint: string;
-  /** The form field each row submits as, once per row in order. */
   name: string;
   noun: string;
   initial: string[];
@@ -182,14 +178,12 @@ function RowList({
 }) {
   const nextKey = useRef(0);
   const newRow = (text = ""): Row => ({ key: nextKey.current++, text });
-  // There's always a row to type into; empty rows are dropped when the form is saved.
   const [rows, setRows] = useState<Row[]>(() =>
     initial.length > 0 ? initial.map((text) => newRow(text)) : [newRow()],
   );
   const fields = useRef(new Map<number, HTMLInputElement | HTMLTextAreaElement>());
   const [focusKey, setFocusKey] = useState<number | null>(null);
 
-  // Focus once React has rendered the row that was just added or moved.
   useEffect(() => {
     if (focusKey === null) return;
     fields.current.get(focusKey)?.focus();

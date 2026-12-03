@@ -9,7 +9,6 @@ export interface MealInput {
   visibility?: "private" | "public";
 }
 
-/** The Meal form's fields, with one `ingredient` and one `step` field per row, in order. */
 export function mealForm({
   name,
   description = "",
@@ -24,7 +23,6 @@ export function mealForm({
   return fields;
 }
 
-/** Creates a Meal through the real New Meal form action, returning its id. */
 export async function createMeal(browser: Browser, meal: MealInput) {
   const response = await browser.postForm("/meals/new", mealForm(meal));
   const location = response.status === 302 ? expectRedirect(response) : "";
@@ -33,8 +31,6 @@ export async function createMeal(browser: Browser, meal: MealInput) {
   return Number(id);
 }
 
-// Inserts straight into the migrated schema, for Meals no form can make (or quicker setup).
-// The owner must already have signed up with this email.
 export async function insertMeal({
   ownerEmail,
   name,

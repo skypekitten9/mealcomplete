@@ -13,12 +13,6 @@ export function unmountPages() {
   for (const unmount of mounted.splice(0)) unmount();
 }
 
-/**
- * Renders a Module's page inside a router shaped like the app's: a "root" route with the theme
- * loader data, and a `/theme` action that the root loader then reads back, as the theme cookie
- * does. `rerender` swaps the page's element without remounting the router, as React Router does
- * when navigating between two URLs of the same route.
- */
 export function renderPage(element: ReactElement) {
   let current = element;
   let rootData: RootLoaderData = {
@@ -48,7 +42,6 @@ export function renderPage(element: ReactElement) {
         {
           path: "theme",
           async action({ request }) {
-            // Only ThemeToggle submits here, with a value it picked from the real list of themes.
             const theme = (await request.formData()).get("theme") as RootLoaderData["theme"];
             rootData = { ...rootData, theme };
             return null;

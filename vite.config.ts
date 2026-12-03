@@ -5,11 +5,9 @@ export default defineConfig({
     "*": "vp check --fix",
   },
   fmt: {
-    // Generated and rewritten by drizzle-kit; agent skills are vendored from upstream.
     ignorePatterns: ["apps/website/migrations/meta/**", ".agents/**", ".claude/skills/**"],
   },
   lint: {
-    // Vendored agent skills ship template files that aren't meant to compile here.
     ignorePatterns: [".agents/**", ".claude/skills/**"],
     jsPlugins: [
       { name: "vite-plus", specifier: "vite-plus/oxlint-plugin" },
@@ -19,18 +17,18 @@ export default defineConfig({
       "vite-plus/prefer-vite-plus-imports": "error",
       "mealcomplete/no-arbitrary-color": "error",
       "mealcomplete/no-duplicate-sibling-key": "error",
+      "mealcomplete/no-comments": "error",
     },
     options: { typeAware: true, typeCheck: true },
   },
   test: {
-    // Each workspace package runs with its own config (the website needs the Workers pool).
-    projects: ["apps/*", "packages/*"],
+    teardownTimeout: 2_000,
+    projects: ["apps/*", "packages/*", { test: { name: "lint", include: ["lint/**/*.test.ts"] } }],
   },
   run: {
     cache: true,
     tasks: {
-      // Diff-based mutation testing with Stryker; see scripts/mutate-diff.ts. Never cached: a cache
-      // hit would replay an old report for code that has since changed.
+      check: { command: "vp check", dependsOn: ["website#typegen"], cache: false },
       "test:mutation": { command: "vpx scripts/mutate-diff.ts", cache: false },
     },
   },

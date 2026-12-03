@@ -18,14 +18,12 @@ export default async function handleRequest(
     {
       onError(error: unknown) {
         responseStatusCode = 500;
-        // Errors during the initial shell render are logged by handleDocumentRequest.
         if (shellRendered) console.error(error);
       },
     },
   );
   shellRendered = true;
 
-  // Bots and SPA-mode renders wait for all content before the response is sent.
   if ((userAgent && isbot(userAgent)) || routerContext.isSpaMode) {
     await body.allReady;
   }

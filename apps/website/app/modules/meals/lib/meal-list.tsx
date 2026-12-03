@@ -36,7 +36,6 @@ export function MealList({ listing, canSignIn }: { listing: MealListing; canSign
               Sign in to create your own Meals
             </Button>
           )}
-          {/* Shown to visitors too: the New Meal page sends them to sign in and back. */}
           {canSignIn && (
             <Button render={<Link to="/meals/new" />} nativeButton={false}>
               <PlusIcon data-icon="inline-start" />
@@ -60,7 +59,6 @@ export function MealList({ listing, canSignIn }: { listing: MealListing; canSign
           {total === 0 && query.search ? (
             <p className="mt-6 text-muted-foreground">{`No Meals match "${query.search}".`}</p>
           ) : (
-            // A new search, sort or tab starts over from this first page.
             <MealGrid key={mealListPath({ ...query, offset: 0 })} firstPage={listing} />
           )}
         </>
@@ -123,7 +121,6 @@ function MealGrid({ firstPage }: { firstPage: MealListing }) {
           ))}
       </ul>
       {last.more ? (
-        // Scrolling near it loads the next page; without JavaScript it is a plain link.
         <div className="mt-6 flex justify-center">
           <Link
             ref={sentinel}
@@ -184,7 +181,6 @@ function MealCard({ summary }: { summary: MealSummary }) {
           </div>
           <div className="flex items-center justify-between gap-2">
             <ByLine creator={summary.creator} />
-            {/* Only an owner needs telling who can see a Meal: everyone else sees public ones. */}
             {summary.creator.kind === "you" && <VisibilityBadge visibility={summary.visibility} />}
           </div>
         </CardContent>

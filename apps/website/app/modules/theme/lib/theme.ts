@@ -14,11 +14,6 @@ export function isDark(theme: Theme, systemPrefersDark: boolean) {
 
 export const systemDarkQuery = "(prefers-color-scheme: dark)";
 
-/**
- * Runs in the document head before the first paint. The server already renders the `dark` class
- * for an explicit choice, but only the browser knows the system's color scheme, so this applies it
- * for "system" and keeps it in sync when the system setting changes.
- */
 export const systemThemeScript = `(() => {
   const root = document.documentElement;
   const query = matchMedia(${JSON.stringify(systemDarkQuery)});

@@ -62,7 +62,6 @@ describe("changing a Meal's visibility", () => {
     await anna.postForm(`/meals/${id}`, { intent: "make-public" });
     const html = await (await anna.request(`/meals/${id}`)).text();
     expect(intentButtons(html)).toEqual(["make-private"]);
-    // Delete opens a confirmation first, so its form only renders once the dialog is open.
     expect(text(html)).toContain("Delete");
   });
 });
@@ -78,7 +77,6 @@ describe("deleting a Meal", () => {
     const list = await (await anna.request("/meals")).text();
     expect(list).toContain(String.raw`Deleted \\\"Lentil soup\\\" permanently.`);
     expect((await anna.request(`/meals/${id}`)).status).toBe(404);
-    // Orphaned rows can't be seen over HTTP, so check D1 directly.
     for (const table of ["ingredient", "step"]) {
       const row = await env.DB.prepare(`SELECT count(*) AS n FROM ${table} WHERE meal_id = ?`)
         .bind(id)

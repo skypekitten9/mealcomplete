@@ -8,8 +8,6 @@ it("keeps showing the theme the user chose once it is saved", async () => {
 
   await page.getByRole("button", { name: "Theme: Light" }).click();
   await page.getByRole("menuitemradio", { name: "Dark" }).click();
-  // The label follows the pending choice at once. The menu's close animation outlasts the save, so
-  // once it is gone the label shows the theme the root loader read back.
   await userEvent.keyboard("{Escape}");
   await expect.element(page.getByRole("menu")).not.toBeInTheDocument();
 

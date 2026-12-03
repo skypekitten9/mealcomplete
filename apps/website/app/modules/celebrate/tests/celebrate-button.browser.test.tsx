@@ -4,7 +4,6 @@ import { cdp, page } from "vite-plus/test/browser";
 import { renderPage } from "../../../../tests/browser/render-page";
 import { CelebrateButton } from "../index";
 
-// Spies that call through, so the real library still draws its canvas.
 vi.mock("@hiseb/confetti", { spy: true });
 
 function emulateReducedMotion(value: "reduce" | "no-preference") {
@@ -41,7 +40,6 @@ it("fires no confetti when the user prefers reduced motion", async () => {
   renderPage(<CelebrateButton />);
 
   await page.getByRole("button", { name: "Celebrate" }).click();
-  // Give the dynamic import a chance to resolve, as it would before a burst.
   await import("@hiseb/confetti");
 
   expect(vi.mocked(confetti)).not.toHaveBeenCalled();

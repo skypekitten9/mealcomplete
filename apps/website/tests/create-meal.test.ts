@@ -62,7 +62,6 @@ describe("creating a Meal", () => {
     const anna = await signUp("anna@example.com", "Anna");
     const id = await createMeal(anna, { name: "Red lentil soup", ingredients: ["lentils"] });
 
-    // The notice reaches the page in the root loader's data, which Sonner shows after hydration.
     const notice = String.raw`Created \\\"Red lentil soup\\\" (private).`;
     expect(await (await anna.request(`/meals/${id}`)).text()).toContain(notice);
     expect(await (await anna.request(`/meals/${id}`)).text()).not.toContain(notice);
@@ -133,7 +132,6 @@ describe("creating a Meal", () => {
     const html = await (await anna.request(`/meals/${id}`)).text();
     expect(html).toContain("<title>Pancakes</title>");
     expect(text(html)).toMatch(/Ingredients 0 \/ 2 flour milk 1 Whisk\. /);
-    // A blank description is no description: the by-line follows the name directly.
     expect(text(html)).toContain("Pancakes by you");
   });
 

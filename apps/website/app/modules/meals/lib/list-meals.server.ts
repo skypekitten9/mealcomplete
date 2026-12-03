@@ -22,7 +22,6 @@ function inTab(viewer: Viewer, tab: MealListTab): SQL {
 
 function matching(search: string): SQL | undefined {
   if (!search) return undefined;
-  // SQLite's LIKE ignores ASCII capitals; escaping keeps the User's % and _ literal.
   const pattern = `%${search.replace(/[\\%_]/g, "\\$&")}%`;
   return or(
     sql`${meal.name} like ${pattern} escape '\\'`,
@@ -30,7 +29,6 @@ function matching(search: string): SQL | undefined {
   );
 }
 
-// Ties fall back to the id, so every page of the list sees the same order.
 function orderFor(sort: MealListSort): SQL[] {
   return sort === "newest"
     ? [desc(meal.createdAt), desc(meal.id)]

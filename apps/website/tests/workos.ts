@@ -13,28 +13,18 @@ interface FakeSession {
   sessionId: string;
 }
 
-/**
- * WorkOS's API as far as the app uses it: the code exchange, refresh, the JWKS that access tokens
- * are verified against, and deleting a user. Installed as the global fetch, which both the SDK and
- * its JWT library call.
- */
 export class FakeWorkos {
-  // Each fake gets its own client id, so the Worker builds a fresh SDK client (and JWKS cache) that
-  // calls this fake rather than one from an earlier test.
   readonly clientId = `client_test_${crypto.randomUUID()}`;
   readonly bindings: Partial<Env> = {
     AUTH: undefined,
     WORKOS_CLIENT_ID: this.clientId,
     WORKOS_API_KEY: "sk_test_fake",
     WORKOS_REDIRECT_URI: `${origin}/callback`,
-    // Exactly the 32 characters WorkOS requires at least.
     WORKOS_COOKIE_PASSWORD: "a-cookie-password-of-32-chars!!!",
   };
-  /** Seconds an access token lives; negative mints tokens that have already expired. */
   accessTokenLifetime = 300;
   refreshOutcome: "ok" | "session-ended" | "unavailable" = "ok";
   deleteFails = false;
-  /** Off, the keys that access tokens are checked against can't be fetched. */
   jwksAvailable = true;
   readonly deletedUsers: string[] = [];
   refreshes = 0;
@@ -59,7 +49,6 @@ export class FakeWorkos {
     return this;
   }
 
-  /** A code the hosted sign-in page would hand back to the callback for this user. */
   issueCode(userId: string) {
     const code = `code_${crypto.randomUUID()}`;
     this.codes.set(code, userId);
@@ -163,7 +152,6 @@ export function workosBrowser(workos: FakeWorkos) {
   return new Browser((path, init) => requestWith(workos.bindings, path, init));
 }
 
-/** Goes through the hosted sign-in page and back, as `userId`. Returns the callback's response. */
 export async function signInThroughWorkos(
   browser: Browser,
   workos: FakeWorkos,

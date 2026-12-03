@@ -19,7 +19,6 @@ const sorts: { value: MealListSort; label: string }[] = [
 
 const SEARCH_DELAY_MS = 300;
 
-// The query lives in the URL: changing it navigates, and the loader starts from the first page.
 export function MealListToolbar({ query, total }: { query: MealListQuery; total: number }) {
   const navigate = useNavigate();
   const typing = useRef<ReturnType<typeof setTimeout>>(undefined);

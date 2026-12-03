@@ -2,7 +2,6 @@ import { Tabs, TabsList, TabsTrigger } from "@workspace/ui/components/tabs";
 import { Link } from "react-router";
 import type { MealListTab } from "./meal-list-query";
 
-// Each tab is a link: the tab lives in the URL, so the loader picks the Meals.
 export function MealListTabs({ tab, myMealCount }: { tab: MealListTab; myMealCount: number }) {
   return (
     <Tabs value={tab}>

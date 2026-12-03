@@ -7,7 +7,6 @@ import {
   uniqueIndex,
 } from "drizzle-orm/sqlite-core";
 
-// A null creator means a Built-in Meal, which comes with Mealcomplete and is always public.
 export const meal = sqliteTable("meal", {
   id: integer("id").primaryKey(),
   name: text("name").notNull(),
@@ -18,16 +17,12 @@ export const meal = sqliteTable("meal", {
   visibility: text("visibility", { enum: ["private", "public"] })
     .notNull()
     .default("private"),
-  // SQLite can't add a column with a time-based default, so the column defaults to 0 (the
-  // migration backfills the Built-in Meals) and new rows get their time from the app.
   createdAt: integer("created_at", { mode: "timestamp" })
     .notNull()
     .default(sql`0`)
     .$defaultFn(() => new Date()),
 });
 
-// Ingredients are free-text lines for now. Structured data (quantity, unit, food data) will be
-// added as new columns, so migrations stay compatible with the live code.
 export const ingredient = sqliteTable(
   "ingredient",
   {
@@ -41,7 +36,6 @@ export const ingredient = sqliteTable(
   (table) => [uniqueIndex("ingredient_meal_position").on(table.mealId, table.position)],
 );
 
-// Recipes have no table: see hasRecipe in app/modules/meals/lib/recipe.ts.
 export const step = sqliteTable(
   "step",
   {
@@ -55,8 +49,6 @@ export const step = sqliteTable(
   (table) => [uniqueIndex("step_meal_position").on(table.mealId, table.position)],
 );
 
-// The id is the WorkOS user id. Email and name stay in WorkOS (ADR-0002), so D1 holds only what
-// Mealcomplete owns.
 export const user = sqliteTable(
   "user",
   {

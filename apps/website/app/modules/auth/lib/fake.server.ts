@@ -2,8 +2,6 @@ import { createCookie, data, redirect } from "react-router";
 import { formText } from "./form-text";
 import type { AuthImplementation } from "./auth-implementation";
 
-// Signed so a hand-edited cookie can't become another User. The secret needn't be secret: the fake
-// only runs locally and in tests, never alongside WorkOS.
 const sessionCookie = createCookie("fake_session", {
   path: "/",
   httpOnly: true,
@@ -13,7 +11,6 @@ const sessionCookie = createCookie("fake_session", {
 
 const idPrefix = "user_fake_";
 
-// Lets tests and developers see what a failed deletion at WorkOS does.
 const failingDeletionId = `${idPrefix}delete-fails@example.com`;
 
 export const fakeAuth: AuthImplementation = {

@@ -9,11 +9,9 @@ export function allowConsoleMessages() {
 
 export function watchConsole() {
   allowed = false;
-  // Spies call through, so the message still shows in the output.
   spies = [vi.spyOn(console, "error"), vi.spyOn(console, "warn")];
 }
 
-/** React's warnings use printf-style `%s` placeholders. */
 function fillPlaceholders([message, ...rest]: unknown[]) {
   const text = String(message).replace(/%[sdio]/g, () => String(rest.shift()));
   return [text, ...rest.map(String)].join(" ");

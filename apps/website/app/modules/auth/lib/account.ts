@@ -1,4 +1,3 @@
-/** What the header shows. "unavailable" means no sign-in is configured. */
 export type Account =
   | { kind: "unavailable" }
   | { kind: "visitor" }
