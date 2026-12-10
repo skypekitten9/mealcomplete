@@ -20,7 +20,10 @@ const meals = [
   { name: "Anna's public", createdBy: anna.id, visibility: "public" },
   { name: "Bo's private", createdBy: bo.id, visibility: "private" },
   { name: "Bo's public", createdBy: bo.id, visibility: "public" },
+  { name: "Admin's private", createdBy: admin.id, visibility: "private" },
+  { name: "Admin's public", createdBy: admin.id, visibility: "public" },
   { name: "Built-in", createdBy: null, visibility: "public" },
+  { name: "Built-in private", createdBy: null, visibility: "private" },
 ] as const;
 
 const ids = new Map<string, number>();
@@ -81,10 +84,18 @@ async function viewableByList(viewer: Viewer) {
 
 describe("Meal access", () => {
   it.each([
-    ["a visitor", null, ["Anna's public", "Bo's public", "Built-in"]],
-    ["Anna", anna, ["Anna's private", "Anna's public", "Bo's public", "Built-in"]],
-    ["Bo", bo, ["Anna's public", "Bo's private", "Bo's public", "Built-in"]],
-    ["the Admin", admin, ["Anna's public", "Bo's public", "Built-in"]],
+    ["a visitor", null, ["Admin's public", "Anna's public", "Bo's public", "Built-in"]],
+    [
+      "Anna",
+      anna,
+      ["Admin's public", "Anna's private", "Anna's public", "Bo's public", "Built-in"],
+    ],
+    ["Bo", bo, ["Admin's public", "Anna's public", "Bo's private", "Bo's public", "Built-in"]],
+    [
+      "the Admin",
+      admin,
+      ["Admin's private", "Admin's public", "Anna's public", "Bo's public", "Built-in"],
+    ],
   ] as const)("lets %s open exactly the Meals they can see", async (_, viewer, expected) => {
     expect(await viewableByFind(viewer)).toEqual(expected);
   });
@@ -96,7 +107,7 @@ describe("Meal access", () => {
   it.each([
     ["Anna", anna, ["Anna's private", "Anna's public"]],
     ["Bo", bo, ["Bo's private", "Bo's public"]],
-    ["the Admin", admin, []],
+    ["the Admin", admin, ["Admin's private", "Admin's public"]],
   ] as const)("shows %s the visibility of exactly their own Meals", async (_, viewer, expected) => {
     expect(await ownedByFind(viewer)).toEqual(expected);
   });

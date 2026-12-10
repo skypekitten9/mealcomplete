@@ -45,10 +45,6 @@ export function allows(viewer: Viewer, target: MealAccess, need: Need) {
   return canChangeVisibility(viewer, target, need.visibility);
 }
 
-export function seesVisibility(viewer: Viewer, target: Pick<MealAccess, "createdBy">) {
-  return isOwner(viewer, target);
-}
-
 export function offers(viewer: Viewer, target: MealAccess) {
   const other: Visibility = target.visibility === "public" ? "private" : "public";
   const owner = isOwner(viewer, target);
@@ -59,6 +55,6 @@ export function offers(viewer: Viewer, target: MealAccess) {
     delete: canChange(viewer, target),
     chooseVisibilityOnEdit: owner,
     adminBanner: moderating ? (target.createdBy === null ? "built-in" : "user") : null,
-    seeVisibility: seesVisibility(viewer, target),
+    seeVisibility: owner,
   } as const;
 }

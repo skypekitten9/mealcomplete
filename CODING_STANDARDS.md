@@ -23,7 +23,7 @@ A Module's server functions take only what they actually read, so the type state
 - **`context` stays only in a Module that keeps per-request state there.** That means state its own middleware sets, such as auth's session and the notices. Reading it back is that Module's implementation, so callers keep passing `context` and never see what's inside.
 - **Import a collaborator; don't inject it, unless it has two adapters.** Auth's sign-in redirect is imported. The sign-in provider (WorkOS or the fake) is injected.
 
-Routes do the translation: they identify the Viewer through auth, call `getDb(context)` and pass the data in.
+Routes do the translation: they identify the Viewer through auth, call `getD1(context)` and pass the D1 binding and the data in. A Module wraps the binding with `database(db)` itself, so its tests can pass `env.DB` without reaching the app's schema.
 
 ## Code carries no comments
 

@@ -79,15 +79,19 @@ function MealGrid({ firstPage }: { firstPage: MealListing }) {
   const { nextPage } = last;
   const loading = fetcher.state !== "idle";
 
+  const requested = useRef<string | null>(null);
   useEffect(() => {
     const page = fetcher.data;
-    if (page && fetcher.state === "idle") {
-      setLaterPages((loaded) => (loaded.includes(page) ? loaded : [...loaded, page]));
+    if (page && fetcher.state === "idle" && requested.current && requested.current === nextPage) {
+      requested.current = null;
+      setLaterPages((loaded) => [...loaded, page]);
     }
-  }, [fetcher.data, fetcher.state]);
+  }, [fetcher.data, fetcher.state, nextPage]);
 
   const loadMore = useCallback(() => {
-    if (nextPage && fetcher.state === "idle") void fetcher.load(nextPage);
+    if (!nextPage || fetcher.state !== "idle") return;
+    requested.current = nextPage;
+    void fetcher.load(nextPage);
   }, [fetcher, nextPage]);
 
   const sentinel = useRef<HTMLAnchorElement>(null);

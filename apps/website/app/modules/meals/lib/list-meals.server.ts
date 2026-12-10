@@ -10,7 +10,7 @@ import {
   readMealListQuery,
   type MealListSort,
 } from "./meal-list-query";
-import { ownedBy, seesVisibility, visibleTo, type Viewer } from "./meal-access";
+import { isOwner, ownedBy, visibleTo, type Viewer } from "./meal-access";
 import { hasRecipe } from "./recipe";
 
 const PREVIEW_SIZE = 3;
@@ -102,7 +102,7 @@ export async function listMeals(db: D1Database, viewer: Viewer, url: URL) {
   const meals = rows.map(({ createdBy, creatorUsername, ...summary }) => ({
     ...summary,
     creator: creatorFor(viewer, { createdBy, creatorUsername }),
-    can: { seeVisibility: seesVisibility(viewer, { createdBy }) },
+    can: { seeVisibility: isOwner(viewer, { createdBy }) },
     hasRecipe: hasRecipe(summary.stepCount),
     ingredientPreview: previews
       .filter(({ mealId }) => mealId === summary.id)

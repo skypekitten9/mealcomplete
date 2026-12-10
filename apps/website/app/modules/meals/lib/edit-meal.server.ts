@@ -26,6 +26,7 @@ export async function findMealToEdit(db: D1Database, editor: Editor, idParam: st
     name: found.name,
     values,
     chooseVisibility: found.can.chooseVisibilityOnEdit,
+    editingAsAdmin: found.can.adminBanner !== null,
   };
 }
 
