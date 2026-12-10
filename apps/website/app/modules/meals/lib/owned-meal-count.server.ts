@@ -1,13 +1,9 @@
 import { count, eq } from "drizzle-orm";
-import type { RouterContextProvider } from "react-router";
-import { getDb } from "~/db/client.server";
+import { database } from "~/db/client.server";
 import { meal } from "~/db/schema";
 
-export async function countOwnedMeals(
-  context: Readonly<RouterContextProvider>,
-  owner: { id: string },
-) {
-  const row = await getDb(context)
+export async function countOwnedMeals(db: D1Database, owner: { id: string }) {
+  const row = await database(db)
     .select({ total: count() })
     .from(meal)
     .where(eq(meal.createdBy, owner.id))

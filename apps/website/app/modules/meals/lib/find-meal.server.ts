@@ -1,6 +1,5 @@
 import { asc, eq } from "drizzle-orm";
-import type { RouterContextProvider } from "react-router";
-import { getDb } from "~/db/client.server";
+import { database } from "~/db/client.server";
 import { ingredient, meal, step, user } from "~/db/schema";
 import { creatorFor } from "./creator";
 import { canView, mealPermissions, type Viewer } from "./permissions";
@@ -13,15 +12,11 @@ export function parseMealId(param: string) {
   return /^\d+$/.test(param) && Number.isSafeInteger(id) ? id : null;
 }
 
-export async function findMealRow(
-  context: Readonly<RouterContextProvider>,
-  viewer: Viewer,
-  idParam: string,
-) {
+export async function findMealRow(db: D1Database, viewer: Viewer, idParam: string) {
   const id = parseMealId(idParam);
   if (id === null) return null;
 
-  const [mealRow] = await getDb(context)
+  const [mealRow] = await database(db)
     .select({
       id: meal.id,
       name: meal.name,
@@ -45,23 +40,19 @@ export function allowedOrForbidden(allowed: boolean) {
   if (!allowed) throw new Response("Forbidden", { status: 403 });
 }
 
-export async function findMeal(
-  context: Readonly<RouterContextProvider>,
-  viewer: Viewer,
-  idParam: string,
-) {
-  const mealRow = await findMealRow(context, viewer, idParam);
+export async function findMeal(db: D1Database, viewer: Viewer, idParam: string) {
+  const mealRow = await findMealRow(db, viewer, idParam);
   if (!mealRow) return null;
   const { id } = mealRow;
 
-  const db = getDb(context);
+  const orm = database(db);
   const [ingredients, steps] = await Promise.all([
-    db
+    orm
       .select({ text: ingredient.text })
       .from(ingredient)
       .where(eq(ingredient.mealId, id))
       .orderBy(asc(ingredient.position)),
-    db
+    orm
       .select({ text: step.text })
       .from(step)
       .where(eq(step.mealId, id))

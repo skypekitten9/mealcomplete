@@ -10,6 +10,7 @@ import {
 import { PlusIcon } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useFetcher } from "react-router";
+import { useAccount } from "~/modules/auth";
 import { ByLine } from "./by-line";
 import type { MealListing, MealSummary } from "./list-meals.server";
 import { MealCardSkeleton } from "./meal-card-skeleton";
@@ -20,8 +21,9 @@ import { MealsLayout } from "./meals-layout";
 import { NoMealsYet } from "./no-meals-yet";
 import { VisibilityBadge } from "./visibility-badge";
 
-export function MealList({ listing, canSignIn }: { listing: MealListing; canSignIn: boolean }) {
+export function MealList({ listing }: { listing: MealListing }) {
   const { query, total, myMealCount } = listing;
+  const canSignIn = useAccount().kind !== "unavailable";
   return (
     <MealsLayout>
       <div className="flex items-center justify-between gap-4">
@@ -74,20 +76,19 @@ function MealGrid({ firstPage }: { firstPage: MealListing }) {
   const [laterPages, setLaterPages] = useState<MealListing[]>([]);
   const pages = [firstPage, ...laterPages];
   const last = pages[pages.length - 1] ?? firstPage;
-  const nextOffset = last.query.offset + last.meals.length;
-  const nextPath = mealListPath({ ...last.query, offset: nextOffset });
+  const { nextPage } = last;
   const loading = fetcher.state !== "idle";
 
   useEffect(() => {
     const page = fetcher.data;
-    if (page && fetcher.state === "idle" && page.query.offset === nextOffset) {
-      setLaterPages((loaded) => [...loaded, page]);
+    if (page && fetcher.state === "idle") {
+      setLaterPages((loaded) => (loaded.includes(page) ? loaded : [...loaded, page]));
     }
-  }, [fetcher.data, fetcher.state, nextOffset]);
+  }, [fetcher.data, fetcher.state]);
 
   const loadMore = useCallback(() => {
-    if (fetcher.state === "idle") void fetcher.load(nextPath);
-  }, [fetcher, nextPath]);
+    if (nextPage && fetcher.state === "idle") void fetcher.load(nextPage);
+  }, [fetcher, nextPage]);
 
   const sentinel = useRef<HTMLAnchorElement>(null);
   useEffect(() => {
@@ -120,11 +121,11 @@ function MealGrid({ firstPage }: { firstPage: MealListing }) {
             </li>
           ))}
       </ul>
-      {last.more ? (
+      {nextPage ? (
         <div className="mt-6 flex justify-center">
           <Link
             ref={sentinel}
-            to={nextPath}
+            to={nextPage}
             className="text-sm text-muted-foreground underline-offset-4 hover:underline"
             onClick={(event) => {
               event.preventDefault();

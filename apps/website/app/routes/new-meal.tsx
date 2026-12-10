@@ -1,6 +1,7 @@
 import { requireUser } from "../modules/auth/index.server";
 import { NewMealPage } from "../modules/meals";
 import { createMeal } from "../modules/meals/index.server";
+import { getD1 } from "../db/client.server";
 import type { Route } from "./+types/new-meal";
 
 export function meta(): Route.MetaDescriptors {
@@ -11,8 +12,9 @@ export function loader({ context }: Route.LoaderArgs) {
   return { username: requireUser(context).username };
 }
 
-export function action({ context, request }: Route.ActionArgs) {
-  return createMeal(context, requireUser(context), request);
+export async function action({ context, request }: Route.ActionArgs) {
+  const author = requireUser(context);
+  return createMeal(getD1(context), author, await request.formData());
 }
 
 export default function NewMeal({ loaderData, actionData }: Route.ComponentProps) {
