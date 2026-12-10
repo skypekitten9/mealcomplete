@@ -1,45 +1,48 @@
 import { eq } from "drizzle-orm";
-import { data, type RouterContextProvider } from "react-router";
-import { getDb } from "~/db/client.server";
+import { data } from "react-router";
+import { database } from "~/db/client.server";
 import { meal } from "~/db/schema";
 import { redirectWithNotice } from "~/modules/notices/index.server";
-import { allowedOrForbidden, findMealRow, orNotFound } from "./find-meal.server";
-import { canChangeVisibility, canDelete, canView, isOwner, type Viewer } from "./permissions";
+import { canView, isOwner, type Need, type Viewer } from "./meal-access";
+import { reachMeal } from "./meal-access.server";
+
+type PageNeed = Exclude<Need, "view" | "edit">;
+
+function needFor(intent: FormDataEntryValue | null): PageNeed | null {
+  if (intent === "make-public") return { visibility: "public" };
+  if (intent === "make-private") return { visibility: "private" };
+  if (intent === "delete") return "delete";
+  return null;
+}
 
 export async function mealPageAction(
-  context: Readonly<RouterContextProvider>,
-  viewer: Viewer,
+  db: D1Database,
+  viewer: NonNullable<Viewer>,
   idParam: string,
-  request: Request,
+  form: FormData,
 ) {
-  const target = orNotFound(await findMealRow(context, viewer, idParam));
+  const need = needFor(form.get("intent"));
+  const target = await reachMeal(db, viewer, idParam, need ?? "view");
   const { id } = target;
-  const db = getDb(context);
+  const orm = database(db);
 
-  const intent = (await request.formData()).get("intent");
-  switch (intent) {
-    case "make-public":
-    case "make-private": {
-      const visibility = intent === "make-public" ? "public" : "private";
-      allowedOrForbidden(canChangeVisibility(viewer, target, visibility));
-      await db.update(meal).set({ visibility }).where(eq(meal.id, id));
-      const stillVisible = canView(viewer, { ...target, visibility });
-      return redirectWithNotice(
-        stillVisible ? `/meals/${id}` : "/meals",
-        `"${target.name}" is now ${visibility}.`,
-      );
-    }
-    case "delete": {
-      allowedOrForbidden(canDelete(viewer, target));
-      await db.delete(meal).where(eq(meal.id, id));
-      return redirectWithNotice(
-        "/meals",
-        isOwner(viewer, target)
-          ? `Deleted "${target.name}" permanently.`
-          : `Removed "${target.name}".`,
-      );
-    }
-    default:
-      return data({ error: "Unknown intent" }, { status: 400 });
+  if (need === null) {
+    return data({ error: "Unknown intent" }, { status: 400 });
   }
+  if (need === "delete") {
+    await orm.delete(meal).where(eq(meal.id, id));
+    return redirectWithNotice(
+      "/meals",
+      isOwner(viewer, target)
+        ? `Deleted "${target.name}" permanently.`
+        : `Removed "${target.name}".`,
+    );
+  }
+  const { visibility } = need;
+  await orm.update(meal).set({ visibility }).where(eq(meal.id, id));
+  const stillVisible = canView(viewer, { ...target, visibility });
+  return redirectWithNotice(
+    stillVisible ? `/meals/${id}` : "/meals",
+    `"${target.name}" is now ${visibility}.`,
+  );
 }

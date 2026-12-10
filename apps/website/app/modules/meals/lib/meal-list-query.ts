@@ -10,8 +10,8 @@ export type MealListQuery = {
 
 export const MEAL_PAGE_SIZE = 24;
 
-export function readMealListQuery(url: string): MealListQuery {
-  const params = new URL(url).searchParams;
+export function readMealListQuery(url: URL): MealListQuery {
+  const params = url.searchParams;
   const offset = params.get("offset") ?? "";
   return {
     tab: params.get("tab") === "mine" ? "mine" : "all",

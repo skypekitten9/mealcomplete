@@ -1,6 +1,7 @@
 import { SettingsPage } from "../modules/auth";
 import { chooseUsername, deleteAccount, requireUser } from "../modules/auth/index.server";
 import { countOwnedMeals } from "../modules/meals/index.server";
+import { getD1 } from "../db/client.server";
 import type { Route } from "./+types/settings";
 
 export function meta(): Route.MetaDescriptors {
@@ -9,7 +10,7 @@ export function meta(): Route.MetaDescriptors {
 
 export async function loader({ context }: Route.LoaderArgs) {
   const user = requireUser(context);
-  return { username: user.username, mealCount: await countOwnedMeals(context, user) };
+  return { username: user.username, mealCount: await countOwnedMeals(getD1(context), user) };
 }
 
 export async function action({ context, request }: Route.ActionArgs) {

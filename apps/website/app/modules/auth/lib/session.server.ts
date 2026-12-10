@@ -90,7 +90,11 @@ export function requireUser(context: Readonly<RouterContextProvider>): User {
   const { implementation, user, path } = authState(context);
   if (user) return user;
   if (!implementation) throw new Response("Not Found", { status: 404 });
-  throw redirect(withReturnPath(signInPath, path));
+  throw signInRedirect(path);
+}
+
+export function signInRedirect(returnTo: string) {
+  return redirect(withReturnPath(signInPath, returnTo));
 }
 
 export function getAccount(context: Readonly<RouterContextProvider>): Account {

@@ -5,6 +5,7 @@ export {
   getAccount,
   getUser,
   requireUser,
+  signInRedirect,
   type User,
   usesFakeSignIn,
 } from "./lib/session.server";

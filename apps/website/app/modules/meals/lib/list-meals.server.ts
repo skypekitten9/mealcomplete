@@ -1,23 +1,22 @@
 import { and, asc, count, desc, eq, inArray, or, type SQL, sql } from "drizzle-orm";
-import type { RouterContextProvider } from "react-router";
-import { getDb } from "~/db/client.server";
+import { database } from "~/db/client.server";
 import { ingredient, meal, step, user } from "~/db/schema";
+import { signInRedirect } from "~/modules/auth/index.server";
 import { creatorFor } from "./creator";
 import { countOwnedMeals } from "./owned-meal-count.server";
 import {
   MEAL_PAGE_SIZE,
-  type MealListQuery,
+  mealListPath,
+  readMealListQuery,
   type MealListSort,
-  type MealListTab,
 } from "./meal-list-query";
-import { viewableBy, type Viewer } from "./permissions";
+import { isOwner, ownedBy, visibleTo, type Viewer } from "./meal-access";
 import { hasRecipe } from "./recipe";
 
 const PREVIEW_SIZE = 3;
 
-function inTab(viewer: Viewer, tab: MealListTab): SQL {
-  if (tab === "all") return eq(meal.visibility, "public");
-  return viewer ? eq(meal.createdBy, viewer.id) : sql`0`;
+function inTab(owner: NonNullable<Viewer> | null): SQL {
+  return owner ? ownedBy(owner) : eq(meal.visibility, "public");
 }
 
 function matching(search: string): SQL | undefined {
@@ -38,26 +37,25 @@ function orderFor(sort: MealListSort): SQL[] {
 export type MealListing = Awaited<ReturnType<typeof listMeals>>;
 export type MealSummary = MealListing["meals"][number];
 
-export async function listMeals(
-  context: Readonly<RouterContextProvider>,
-  viewer: Viewer,
-  query: MealListQuery,
-) {
-  const db = getDb(context);
-  const ingredientCount = db
+export async function listMeals(db: D1Database, viewer: Viewer, url: URL) {
+  const query = readMealListQuery(url);
+  const owner = query.tab === "mine" ? viewer : null;
+  if (query.tab === "mine" && !owner) throw signInRedirect(`${url.pathname}${url.search}`);
+  const orm = database(db);
+  const ingredientCount = orm
     .select({ mealId: ingredient.mealId, count: count().as("ingredient_count") })
     .from(ingredient)
     .groupBy(ingredient.mealId)
     .as("ingredient_count");
-  const stepCount = db
+  const stepCount = orm
     .select({ mealId: step.mealId, count: count().as("step_count") })
     .from(step)
     .groupBy(step.mealId)
     .as("step_count");
 
-  const where = and(viewableBy(viewer), inTab(viewer, query.tab), matching(query.search));
+  const where = and(visibleTo(viewer), inTab(owner), matching(query.search));
   const [rows, [{ total } = { total: 0 }]] = await Promise.all([
-    db
+    orm
       .select({
         id: meal.id,
         name: meal.name,
@@ -76,10 +74,10 @@ export async function listMeals(
       .orderBy(...orderFor(query.sort))
       .limit(MEAL_PAGE_SIZE)
       .offset(query.offset),
-    db.select({ total: count() }).from(meal).where(where),
+    orm.select({ total: count() }).from(meal).where(where),
   ]);
 
-  const ranked = db
+  const ranked = orm
     .select({
       mealId: ingredient.mealId,
       text: ingredient.text,
@@ -95,7 +93,7 @@ export async function listMeals(
       ),
     )
     .as("ranked");
-  const previews = await db
+  const previews = await orm
     .select({ mealId: ranked.mealId, text: ranked.text })
     .from(ranked)
     .where(sql`${ranked.rank} <= ${PREVIEW_SIZE}`)
@@ -104,17 +102,19 @@ export async function listMeals(
   const meals = rows.map(({ createdBy, creatorUsername, ...summary }) => ({
     ...summary,
     creator: creatorFor(viewer, { createdBy, creatorUsername }),
+    can: { seeVisibility: isOwner(viewer, { createdBy }) },
     hasRecipe: hasRecipe(summary.stepCount),
     ingredientPreview: previews
       .filter(({ mealId }) => mealId === summary.id)
       .map(({ text }) => text),
   }));
 
+  const nextOffset = query.offset + meals.length;
   return {
     query,
     meals,
     total,
-    more: query.offset + meals.length < total,
-    myMealCount: viewer ? await countOwnedMeals(context, viewer) : null,
+    nextPage: nextOffset < total ? mealListPath({ ...query, offset: nextOffset }) : null,
+    myMealCount: viewer ? await countOwnedMeals(db, viewer) : null,
   };
 }

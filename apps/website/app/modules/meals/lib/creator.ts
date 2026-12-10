@@ -1,4 +1,4 @@
-import { isOwner, type Viewer } from "./permissions";
+import { isOwner, type Viewer } from "./meal-access";
 
 export type Creator = { kind: "built-in" } | { kind: "you" } | { kind: "user"; username: string };
 
