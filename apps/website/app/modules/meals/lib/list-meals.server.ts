@@ -10,13 +10,13 @@ import {
   readMealListQuery,
   type MealListSort,
 } from "./meal-list-query";
-import { viewableBy, type Viewer } from "./permissions";
+import { ownedBy, seesVisibility, visibleTo, type Viewer } from "./meal-access";
 import { hasRecipe } from "./recipe";
 
 const PREVIEW_SIZE = 3;
 
 function inTab(owner: NonNullable<Viewer> | null): SQL {
-  return owner ? eq(meal.createdBy, owner.id) : eq(meal.visibility, "public");
+  return owner ? ownedBy(owner) : eq(meal.visibility, "public");
 }
 
 function matching(search: string): SQL | undefined {
@@ -53,7 +53,7 @@ export async function listMeals(db: D1Database, viewer: Viewer, url: URL) {
     .groupBy(step.mealId)
     .as("step_count");
 
-  const where = and(viewableBy(viewer), inTab(owner), matching(query.search));
+  const where = and(visibleTo(viewer), inTab(owner), matching(query.search));
   const [rows, [{ total } = { total: 0 }]] = await Promise.all([
     orm
       .select({
@@ -102,6 +102,7 @@ export async function listMeals(db: D1Database, viewer: Viewer, url: URL) {
   const meals = rows.map(({ createdBy, creatorUsername, ...summary }) => ({
     ...summary,
     creator: creatorFor(viewer, { createdBy, creatorUsername }),
+    can: { seeVisibility: seesVisibility(viewer, { createdBy }) },
     hasRecipe: hasRecipe(summary.stepCount),
     ingredientPreview: previews
       .filter(({ mealId }) => mealId === summary.id)

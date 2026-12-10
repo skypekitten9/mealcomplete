@@ -7,7 +7,7 @@ export function EditMealPage({
   username,
   rejected,
 }: {
-  meal: { id: number; name: string; values: MealFormValues; asAdmin: boolean };
+  meal: { id: number; name: string; values: MealFormValues; chooseVisibility: boolean };
   username: string;
   rejected?: { errors: MealFormErrors; values: MealFormValues };
 }) {
@@ -20,9 +20,9 @@ export function EditMealPage({
       errors={rejected?.errors}
       submitLabel="Save changes"
       cancelTo={`/meals/${meal.id}`}
-      visibilityFor={meal.asAdmin ? undefined : username}
+      visibilityFor={meal.chooseVisibility ? username : undefined}
     >
-      {meal.asAdmin && (
+      {!meal.chooseVisibility && (
         <AdminNotice>
           You're editing as an Admin. The Meal keeps its owner and who can see it.
         </AdminNotice>

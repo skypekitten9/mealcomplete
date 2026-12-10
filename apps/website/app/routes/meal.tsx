@@ -4,10 +4,8 @@ import { findMeal, mealPageAction } from "../modules/meals/index.server";
 import { getD1 } from "../db/client.server";
 import type { Route } from "./+types/meal";
 
-export async function loader({ params, context }: Route.LoaderArgs) {
-  const meal = await findMeal(getD1(context), getUser(context), params.id);
-  if (!meal) throw new Response("Not Found", { status: 404 });
-  return meal;
+export function loader({ params, context }: Route.LoaderArgs) {
+  return findMeal(getD1(context), getUser(context), params.id);
 }
 
 export async function action({ params, context, request }: Route.ActionArgs) {

@@ -182,7 +182,7 @@ function MealCard({ summary }: { summary: MealSummary }) {
           </div>
           <div className="flex items-center justify-between gap-2">
             <ByLine creator={summary.creator} />
-            {summary.creator.kind === "you" && <VisibilityBadge visibility={summary.visibility} />}
+            {summary.can.seeVisibility && <VisibilityBadge visibility={summary.visibility} />}
           </div>
         </CardContent>
       </Card>
