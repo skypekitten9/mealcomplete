@@ -5,6 +5,7 @@ export {
   getUser,
   requireUser,
   type User,
+  usesFakeSignIn,
 } from "./lib/session.server";
 export { chooseUsername, usernameStep } from "./lib/username-step.server";
 export { deleteAccount } from "./lib/delete-account.server";

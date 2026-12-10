@@ -30,6 +30,7 @@
     "workers/**/*",
     "tests/**/*",
     "e2e/**/*",
+    "scripts/**/*",
     "worker-configuration.d.ts",
     "*.ts"
   ]

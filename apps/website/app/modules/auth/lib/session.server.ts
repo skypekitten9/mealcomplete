@@ -9,6 +9,7 @@ import { cloudflareContext } from "~/context";
 import { getDb } from "~/db/client.server";
 import { user as userTable } from "~/db/schema";
 import type { AuthImplementation } from "./auth-implementation";
+import { fakeAuth } from "./fake.server";
 import { authImplementation } from "./implementation.server";
 import { withReturnPath } from "./return-path";
 import type { Account } from "./account";
@@ -96,4 +97,8 @@ export function getAccount(context: Readonly<RouterContextProvider>): Account {
   if (!implementation) return { kind: "unavailable" };
   if (user) return { kind: "user", username: user.username };
   return userId ? { kind: "choosing-username" } : { kind: "visitor" };
+}
+
+export function usesFakeSignIn(context: Readonly<RouterContextProvider>) {
+  return authState(context).implementation === fakeAuth;
 }

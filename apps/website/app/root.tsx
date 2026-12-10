@@ -9,8 +9,9 @@ import {
 } from "react-router";
 import type { Route } from "./+types/root";
 import "./app.css";
-import { createAuthMiddleware, getAccount } from "./modules/auth/index.server";
+import { createAuthMiddleware, getAccount, usesFakeSignIn } from "./modules/auth/index.server";
 import { Notices } from "./modules/notices";
+import { DevBar } from "./modules/seed";
 import { getNotice, noticeMiddleware } from "./modules/notices/index.server";
 import { systemThemeScript, useDocumentTheme } from "./modules/theme";
 import { getTheme } from "./modules/theme/index.server";
@@ -25,12 +26,14 @@ export async function loader({ request, context }: Route.LoaderArgs) {
     theme: await getTheme(request),
     account: getAccount(context),
     notice: getNotice(context),
+    devBar: usesFakeSignIn(context),
   };
 }
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const theme = useDocumentTheme();
-  const notice = useRouteLoaderData<typeof loader>("root")?.notice ?? null;
+  const rootData = useRouteLoaderData<typeof loader>("root");
+  const notice = rootData?.notice ?? null;
   return (
     <html
       lang="en"
@@ -48,6 +51,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <body>
         {children}
         <Notices notice={notice} theme={theme} />
+        {rootData?.devBar && <DevBar account={rootData.account} />}
         <ScrollRestoration />
         <Scripts />
       </body>

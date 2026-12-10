@@ -1,6 +1,7 @@
 import { createCookie, data, redirect } from "react-router";
 import { formText } from "./form-text";
 import type { AuthImplementation } from "./auth-implementation";
+import { fakeIdPrefix, fakeUserId } from "./fake-user-id";
 
 const sessionCookie = createCookie("fake_session", {
   path: "/",
@@ -9,14 +10,12 @@ const sessionCookie = createCookie("fake_session", {
   secrets: ["mealcomplete-fake-auth"],
 });
 
-const idPrefix = "user_fake_";
-
-const failingDeletionId = `${idPrefix}delete-fails@example.com`;
+const failingDeletionId = fakeUserId("delete-fails@example.com");
 
 export const fakeAuth: AuthImplementation = {
   async readSession(request) {
     const value: unknown = await sessionCookie.parse(request.headers.get("Cookie"));
-    const userId = typeof value === "string" && value.startsWith(idPrefix) ? value : null;
+    const userId = typeof value === "string" && value.startsWith(fakeIdPrefix) ? value : null;
     return { userId, headers: new Headers() };
   },
 
@@ -28,7 +27,7 @@ export const fakeAuth: AuthImplementation = {
     const email = formText(await request.formData(), "email").trim();
     if (!email) throw data("Enter an email", { status: 400 });
     return redirect(returnTo, {
-      headers: { "Set-Cookie": await sessionCookie.serialize(`${idPrefix}${email}`) },
+      headers: { "Set-Cookie": await sessionCookie.serialize(fakeUserId(email)) },
     });
   },
 

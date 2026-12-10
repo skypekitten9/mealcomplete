@@ -1,5 +1,6 @@
 import { FakeSignInPage } from "../modules/auth";
 import { signIn, signInPage } from "../modules/auth/index.server";
+import { SeededUserPicker } from "../modules/seed";
 import type { Route } from "./+types/sign-in";
 
 export function meta(): Route.MetaDescriptors {
@@ -15,5 +16,9 @@ export function action({ context, request }: Route.ActionArgs) {
 }
 
 export default function SignIn() {
-  return <FakeSignInPage />;
+  return (
+    <FakeSignInPage>
+      <SeededUserPicker />
+    </FakeSignInPage>
+  );
 }

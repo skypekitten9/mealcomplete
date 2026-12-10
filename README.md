@@ -8,8 +8,8 @@ The app in [`apps/website`](apps/website) is a [React Router](https://reactroute
 
 ```bash
 vp install                              # install dependencies, generate Worker and route types
-vp run website#db:migrate:local         # create the local D1 database and apply migrations
-vp run dev                              # start the app at http://localhost:5173
+vp run dev                              # migrate and seed the local D1, then start the app at http://localhost:5173
+vp run dev:staging                      # ...or sign in through WorkOS Staging (docs/cloudflare-one-time-setup.md)
 ```
 
 ## Testing
