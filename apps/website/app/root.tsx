@@ -26,7 +26,7 @@ export async function loader({ request, context }: Route.LoaderArgs) {
     theme: await getTheme(request),
     account: getAccount(context),
     notice: getNotice(context),
-    devBar: usesFakeSignIn(context),
+    fakeSignIn: usesFakeSignIn(context),
   };
 }
 
@@ -51,7 +51,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <body>
         {children}
         <Notices notice={notice} theme={theme} />
-        {rootData?.devBar && <DevBar account={rootData.account} />}
+        {rootData?.fakeSignIn && <DevBar account={rootData.account} />}
         <ScrollRestoration />
         <Scripts />
       </body>

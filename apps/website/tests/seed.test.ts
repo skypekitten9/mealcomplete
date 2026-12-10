@@ -22,7 +22,7 @@ describe("the seed", () => {
     await seed(env.DB);
     const cook = await signIn("cook@example.com");
 
-    expect(accountName(await (await cook.request("/meals")).text())).toBe("Cora");
+    expect(accountName(await (await cook.request("/meals")).text())).toBe("Cora_Cook");
     expect(cardNames(await (await cook.request("/meals?tab=mine")).text()).sort()).toEqual([
       "Red lentil soup",
       "Secret pancakes",
@@ -52,7 +52,7 @@ describe("the seed", () => {
     await seed(env.DB);
     const newcomer = await signIn("newcomer@example.com");
 
-    expect(accountName(await (await newcomer.request("/meals")).text())).toBe("Nina");
+    expect(accountName(await (await newcomer.request("/meals")).text())).toBe("Nina_Newcomer");
     expect(cardNames(await (await newcomer.request("/meals?tab=mine")).text())).toEqual([]);
   });
 
@@ -73,7 +73,7 @@ describe("the seed", () => {
 
     await seed(env.DB);
 
-    expect(accountName(await (await cook.request("/meals")).text())).toBe("Cora");
+    expect(accountName(await (await cook.request("/meals")).text())).toBe("Cora_Cook");
     expect(cardNames(await (await cook.request("/meals?tab=mine")).text()).sort()).toEqual([
       "Red lentil soup",
       "Secret pancakes",

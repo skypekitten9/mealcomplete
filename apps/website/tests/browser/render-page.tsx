@@ -19,7 +19,7 @@ export function renderPage(element: ReactElement) {
     theme: "light",
     account: { kind: "unavailable" },
     notice: null,
-    devBar: false,
+    fakeSignIn: false,
   };
   const listeners = new Set<() => void>();
 

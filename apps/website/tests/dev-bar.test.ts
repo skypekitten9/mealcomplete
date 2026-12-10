@@ -36,6 +36,7 @@ describe("the fake sign-in page", () => {
   it("offers each seeded User as a one-click sign-in, without the dev bar", async () => {
     const html = await (await request("/sign-in?returnTo=%2Fmeals")).text();
 
+    expect(devBar(html)).toBeNull();
     expect(switchForms(html).map(({ email }) => email)).toEqual(seededEmails);
   });
 
@@ -48,7 +49,7 @@ describe("the fake sign-in page", () => {
     });
 
     expect(expectRedirect(response)).toBe("/meals");
-    expect(devBar(await (await browser.request("/meals")).text())).toContain("Cora");
+    expect(devBar(await (await browser.request("/meals")).text())).toContain("Cora_Cook");
   });
 });
 
@@ -68,7 +69,27 @@ describe("the dev bar", () => {
     const cook = await signIn("cook@example.com");
 
     expect(text(devBar(await (await cook.request("/meals")).text()) ?? "")).toContain(
-      "Signed in as Cora",
+      "Signed in as Cora_Cook",
+    );
+  });
+
+  it("marks the signed-in seeded User as the current one", async () => {
+    await seed(env.DB);
+    const cook = await signIn("cook@example.com");
+    const bar = devBar(await (await cook.request("/meals")).text()) ?? "";
+
+    const current = [...bar.matchAll(/<button[^>]*aria-current="true"[^>]*>(.*?)<\/button>/gs)];
+    expect(current.map(([, label = ""]) => text(label).trim())).toEqual([
+      "Cora_Cook Has private and public Meals",
+    ]);
+  });
+
+  it("shows a person at the Username step that they are choosing a Username", async () => {
+    await seed(env.DB);
+    const person = await signIn("first-visit@example.com");
+
+    expect(text(devBar(await (await person.request("/choose-username")).text()) ?? "")).toContain(
+      "Choosing a Username",
     );
   });
 
@@ -79,7 +100,7 @@ describe("the dev bar", () => {
     await browser.postForm("/sign-in?returnTo=%2Fmeals", { email: "admin@example.com" });
 
     expect(text(devBar(await (await browser.request("/meals")).text()) ?? "")).toContain(
-      "Signed in as Ada",
+      "Signed in as Ada_Admin",
     );
   });
 

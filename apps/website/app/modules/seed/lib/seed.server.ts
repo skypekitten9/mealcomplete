@@ -2,7 +2,7 @@ import { inArray } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 import { ingredient, meal, step, user } from "~/db/schema";
 import { fakeUserId } from "~/modules/auth";
-import { seededUsers } from "./seeded-users";
+import { type SeededEmail, seededUsers } from "./seeded-users";
 
 interface SeededMeal {
   name: string;
@@ -12,7 +12,7 @@ interface SeededMeal {
   steps: string[];
 }
 
-const seededMeals: Record<string, SeededMeal[]> = {
+const seededMeals: Partial<Record<SeededEmail, SeededMeal[]>> = {
   "cook@example.com": [
     {
       name: "Red lentil soup",
@@ -37,9 +37,14 @@ const seededMeals: Record<string, SeededMeal[]> = {
 
 export async function seed(d1: D1Database) {
   const db = drizzle(d1);
-  const ids = seededUsers.map(({ email }) => fakeUserId(email));
-  const rows = seededUsers.flatMap(({ email, username, isAdmin }) =>
-    username === null ? [] : [{ id: fakeUserId(email), username, isAdmin }],
+  const users = seededUsers.map(({ email, username, isAdmin }) => ({
+    id: fakeUserId(email),
+    username,
+    isAdmin,
+  }));
+  const ids = users.map(({ id }) => id);
+  const rows = users.flatMap(({ username, ...user }) =>
+    username === null ? [] : [{ ...user, username }],
   );
   await db.batch([db.delete(user).where(inArray(user.id, ids)), db.insert(user).values(rows)]);
 
