@@ -34,6 +34,8 @@ release. Add a tool name to select part of the graph. For example, run
 
 Read `CODING_STANDARDS.md` before writing a migration or a test.
 
+When a feature adds something a User can have, extend the seed in `apps/website/app/modules/seed/` so the seeded Users show it.
+
 Website features are deep Modules: see [apps/website/app/modules/README.md](./apps/website/app/modules/README.md) before adding or importing one.
 
 ## Subagents

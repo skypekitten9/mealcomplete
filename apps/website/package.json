@@ -4,7 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vp dev",
+    "dev": "vp run db:seed && vp dev",
+    "dev:staging": "DEV_AUTH=workos-staging vp dev",
     "build": "vp build",
     "preview": "vp preview",
     "test": "vp test",

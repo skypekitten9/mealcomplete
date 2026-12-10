@@ -12,4 +12,4 @@ Manual steps to rebuild the production environment from scratch. The environment
 
 ## Signing in through WorkOS on `vp dev`
 
-`vp dev` uses the fake sign-in unless `apps/website/.dev.vars` sets `WORKOS_API_KEY`. To sign in through WorkOS Staging instead, put `WORKOS_CLIENT_ID`, `WORKOS_API_KEY`, `WORKOS_REDIRECT_URI=http://localhost:5173/callback` and `WORKOS_COOKIE_PASSWORD` from the Staging environment in that file, and remove them to get the fake back.
+`vp run dev` uses the fake sign-in, with the seeded Users. `vp run dev:staging` signs in through WorkOS Staging instead: it reads `WORKOS_CLIENT_ID`, `WORKOS_API_KEY`, `WORKOS_REDIRECT_URI=http://localhost:5173/callback` and `WORKOS_COOKIE_PASSWORD` from the Staging environment in `apps/website/.dev.vars`. Those keys can stay in the file: `vp run dev` ignores them.

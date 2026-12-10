@@ -1,4 +1,3 @@
-import { existsSync, readFileSync } from "node:fs";
 import { cloudflare } from "@cloudflare/vite-plugin";
 import { cloudflareTest, readD1Migrations } from "@cloudflare/vitest-plugin";
 import { reactRouter } from "@react-router/dev/vite";
@@ -8,9 +7,11 @@ import { playwright } from "vite-plus/test/browser-playwright";
 
 const root = import.meta.dirname;
 const strykerWorker = process.env.STRYKER_MUTATOR_WORKER;
-const devVars = `${root}/.dev.vars`;
-const devUsesWorkos =
-  existsSync(devVars) && /^\s*WORKOS_API_KEY\s*=/m.test(readFileSync(devVars, "utf8"));
+const devAuthModes = ["fake", "workos-staging"];
+const devAuth = process.env.DEV_AUTH ?? "fake";
+if (!devAuthModes.includes(devAuth)) {
+  throw new Error(`DEV_AUTH must be one of ${devAuthModes.join(", ")}, not "${devAuth}"`);
+}
 
 const browserTests = "app/modules/*/tests/**/*.browser.test.tsx";
 
@@ -22,8 +23,8 @@ export default defineConfig(async ({ command, isPreview }) => ({
         cloudflare({
           viteEnvironment: { name: "ssr" },
           config:
-            command === "serve" && !isPreview && !devUsesWorkos
-              ? { vars: { AUTH: "fake" } }
+            command === "serve" && !isPreview && devAuth === "fake"
+              ? { vars: { AUTH: "fake" }, secrets: { required: [] } }
               : undefined,
         }),
         tailwindcss(),
@@ -32,6 +33,11 @@ export default defineConfig(async ({ command, isPreview }) => ({
   run: {
     tasks: {
       "db:migrate:local": { command: "wrangler d1 migrations apply DB --local", cache: false },
+      "db:seed": {
+        command: "vpx ./scripts/seed.ts",
+        dependsOn: ["db:migrate:local"],
+        cache: false,
+      },
       "db:migrate:remote": { command: "wrangler d1 migrations apply DB --remote", cache: false },
       "test:e2e": { command: "playwright test", dependsOn: ["build"], cache: false },
     },

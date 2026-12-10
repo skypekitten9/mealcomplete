@@ -21,6 +21,20 @@ Start the app with `vp run dev` first. The examples below use
 `http://localhost:5173`, the dev server's default address — if `vp run dev`
 printed a different one, use that.
 
+### Signing in
+
+`vp run dev` resets the seeded Users (`apps/website/app/modules/seed/lib/seeded-users.ts`) on every start, so each session starts from the same state. Sign in as one by its email, from any page:
+
+```bash
+agent-browser open 'http://localhost:5173/sign-in?returnTo=/meals'
+agent-browser click 'main form:has(input[value="cook@example.com"]) button'
+agent-browser wait --text 'Signed in as Cora_Cook'
+```
+
+The dev bar in the bottom-left corner names who is signed in and switches to another seeded User without signing out. Any other email signs in a fresh person, who picks a Username first.
+
+### Reading the page
+
 A screenshot is pixels. To verify a fix you need a yes or a no, so read the
 DOM:
 
