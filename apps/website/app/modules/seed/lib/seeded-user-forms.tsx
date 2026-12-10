@@ -1,12 +1,12 @@
 import { Button } from "@workspace/ui/components/button";
-import { Form } from "react-router";
+import { FakeSignInForm } from "~/modules/auth";
 import { seededUsers } from "./seeded-users";
 
 export function SeededUserForms({
-  action,
+  returnTo,
   currentUsername,
 }: {
-  action?: string;
+  returnTo?: string;
   currentUsername?: string | null;
 }) {
   return (
@@ -15,8 +15,7 @@ export function SeededUserForms({
         const current = username !== null && username === currentUsername;
         return (
           <li key={email}>
-            <Form method="post" action={action}>
-              <input type="hidden" name="email" value={email} />
+            <FakeSignInForm email={email} returnTo={returnTo}>
               <Button
                 type="submit"
                 variant={current ? "secondary" : "outline"}
@@ -26,7 +25,7 @@ export function SeededUserForms({
                 <span>{username ?? email}</span>
                 <span className="text-xs font-normal text-muted-foreground">{description}</span>
               </Button>
-            </Form>
+            </FakeSignInForm>
           </li>
         );
       })}

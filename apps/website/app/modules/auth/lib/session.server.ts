@@ -12,6 +12,7 @@ import type { AuthImplementation } from "./auth-implementation";
 import { fakeAuth } from "./fake.server";
 import { authImplementation } from "./implementation.server";
 import { withReturnPath } from "./return-path";
+import { signInPath } from "./sign-in-path";
 import type { Account } from "./account";
 
 export interface User {
@@ -31,7 +32,7 @@ const authContext = createContext<AuthState>();
 
 export const usernameStepPath = "/choose-username";
 
-const ownUngatedPatterns = [usernameStepPath, "/sign-in", "/callback", "/sign-out"];
+const ownUngatedPatterns = [usernameStepPath, signInPath, "/callback", "/sign-out"];
 
 export function createAuthMiddleware({
   ungatedPatterns,
@@ -89,7 +90,7 @@ export function requireUser(context: Readonly<RouterContextProvider>): User {
   const { implementation, user, path } = authState(context);
   if (user) return user;
   if (!implementation) throw new Response("Not Found", { status: 404 });
-  throw redirect(withReturnPath("/sign-in", path));
+  throw redirect(withReturnPath(signInPath, path));
 }
 
 export function getAccount(context: Readonly<RouterContextProvider>): Account {

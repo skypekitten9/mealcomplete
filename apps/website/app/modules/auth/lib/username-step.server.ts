@@ -5,6 +5,7 @@ import { user as userTable } from "~/db/schema";
 import { redirectWithNotice } from "~/modules/notices/index.server";
 import { formText } from "./form-text";
 import { returnPathFrom, withReturnPath } from "./return-path";
+import { signInPath } from "./sign-in-path";
 import { authState } from "./session.server";
 import { checkUsername } from "./username";
 import type { UsernameRejection } from "./username-messages";
@@ -13,7 +14,7 @@ type Context = Readonly<RouterContextProvider>;
 
 function pendingUserId(context: Context, request: Request) {
   const { userId, user, path } = authState(context);
-  if (!userId) throw redirect(withReturnPath("/sign-in", path));
+  if (!userId) throw redirect(withReturnPath(signInPath, path));
   if (user) throw redirect(returnPathFrom(request));
   return userId;
 }

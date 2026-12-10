@@ -1,5 +1,5 @@
 import { useLocation } from "react-router";
-import { type Account, withReturnPath } from "~/modules/auth";
+import { type Account, signInPath } from "~/modules/auth";
 import { SeededUserForms } from "./seeded-user-forms";
 
 function status(account: Account) {
@@ -10,8 +10,7 @@ function status(account: Account) {
 
 export function DevBar({ account }: { account: Account }) {
   const location = useLocation();
-  if (location.pathname === "/sign-in") return null;
-  const action = withReturnPath("/sign-in", `${location.pathname}${location.search}`);
+  if (location.pathname === signInPath) return null;
   return (
     <aside
       data-dev-bar
@@ -25,7 +24,7 @@ export function DevBar({ account }: { account: Account }) {
         <div className="w-72 border-t p-3">
           <p className="mb-2 text-xs text-muted-foreground">Switch to a seeded User</p>
           <SeededUserForms
-            action={action}
+            returnTo={`${location.pathname}${location.search}`}
             currentUsername={account.kind === "user" ? account.username : null}
           />
         </div>

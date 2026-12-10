@@ -1,7 +1,7 @@
 import { inArray } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 import { ingredient, meal, step, user } from "~/db/schema";
-import { fakeUserId } from "~/modules/auth";
+import { fakeUserId } from "~/modules/auth/index.server";
 import { type SeededEmail, seededUsers } from "./seeded-users";
 
 interface SeededMeal {
