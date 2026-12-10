@@ -1,3 +1,4 @@
+export { fakeUserId } from "./lib/fake-user-id";
 export { callback, signIn, signInPage, signOut } from "./lib/routes.server";
 export {
   createAuthMiddleware,

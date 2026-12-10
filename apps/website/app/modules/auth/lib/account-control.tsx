@@ -3,6 +3,7 @@ import { CircleUserIcon } from "lucide-react";
 import { Link, useLocation, useRouteLoaderData } from "react-router";
 import type { Account } from "./account";
 import { withReturnPath } from "./return-path";
+import { signInPath } from "./sign-in-path";
 
 export function AccountControl() {
   const account = useRouteLoaderData<{ account?: Account }>("root")?.account;
@@ -12,7 +13,7 @@ export function AccountControl() {
     return (
       <Link
         data-account
-        to={withReturnPath("/sign-in", `${location.pathname}${location.search}`)}
+        to={withReturnPath(signInPath, `${location.pathname}${location.search}`)}
         className={buttonVariants({ variant: "ghost" })}
       >
         Sign in
