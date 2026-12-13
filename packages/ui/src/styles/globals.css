@@ -80,15 +80,22 @@
  *
  * `--brand` is brand-coloured text. Dark `--primary` is a button fill and only 2.24:1 as text on
  * the card, so dark mode gets a lighter green (6.7:1) without changing the button.
+ *
+ * `--warning` is a surface that asks for attention without meaning danger, and `--warning-foreground`
+ * is the text on it. Both modes stay yellow, so the severity reads the same in either theme.
  */
 :root {
   --muted-foreground: oklch(0.5 0.031 107.3); /* preset: oklch(0.58 0.031 107.3) */
   --brand: var(--primary);
+  --warning: oklch(0.97 0.07 95);
+  --warning-foreground: oklch(0.42 0.09 80);
 }
 
 .dark {
   --muted-foreground: oklch(0.8 0.021 106.9); /* preset: oklch(0.737 0.021 106.9) */
   --brand: oklch(0.7 0.13 166);
+  --warning: oklch(0.3 0.06 88);
+  --warning-foreground: oklch(0.9 0.15 95);
 }
 
 @theme inline {
@@ -108,6 +115,8 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);

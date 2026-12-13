@@ -1,24 +1,8 @@
-import type { ComponentProps } from "react";
 import { expect, it } from "vite-plus/test";
 import { page } from "vite-plus/test/browser";
 import { renderPage } from "../../../../tests/browser/render-page";
 import { EditMealPage } from "../index";
-
-type Meal = ComponentProps<typeof EditMealPage>["meal"];
-
-const porridge: Meal = {
-  id: 1,
-  name: "Porridge",
-  values: {
-    name: "Porridge",
-    description: "",
-    ingredients: ["50 g oats", "300 ml milk"],
-    steps: ["Simmer for 5 minutes."],
-    visibility: "private",
-  },
-  chooseVisibility: false,
-  editingAsAdmin: false,
-};
+import { porridge } from "./porridge";
 
 function ingredientValues() {
   return [
