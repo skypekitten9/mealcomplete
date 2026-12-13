@@ -12,17 +12,16 @@ import {
   FieldTitle,
 } from "@workspace/ui/components/field";
 import { Input } from "@workspace/ui/components/input";
+import { PageHeader } from "@workspace/ui/components/page-header";
 import { RadioGroup, RadioGroupItem } from "@workspace/ui/components/radio-group";
 import { Textarea } from "@workspace/ui/components/textarea";
 import { ArrowDownIcon, ArrowUpIcon, GlobeIcon, LockIcon, PlusIcon, XIcon } from "lucide-react";
 import { type KeyboardEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { Form, Link } from "react-router";
 import { type MealFormErrors, type MealFormValues, mealLimits } from "./meal-form";
-import { MealsLayout } from "./meals-layout";
 
 export function MealEditor({
   title,
-  breadcrumb,
   initial,
   errors = {},
   submitLabel,
@@ -31,7 +30,6 @@ export function MealEditor({
   children,
 }: {
   title: string;
-  breadcrumb?: string;
   initial: MealFormValues;
   errors?: MealFormErrors;
   submitLabel: string;
@@ -40,9 +38,9 @@ export function MealEditor({
   children?: ReactNode;
 }) {
   return (
-    <MealsLayout mealName={breadcrumb ?? title}>
-      <Form method="post" className="mx-auto flex max-w-2xl flex-col gap-6">
-        <h1 className="font-heading text-3xl font-semibold">{title}</h1>
+    <>
+      <PageHeader title={title} />
+      <Form method="post" className="flex max-w-2xl flex-col gap-6">
         {children}
         <FieldGroup>
           <Field data-invalid={errors.name ? true : undefined}>
@@ -106,7 +104,7 @@ export function MealEditor({
           </Button>
         </div>
       </Form>
-    </MealsLayout>
+    </>
   );
 }
 

@@ -9,15 +9,13 @@ import { LeafIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { Link } from "react-router";
 
-export function AuthPage({
-  title,
-  description,
-  children,
-}: {
+interface AuthPageProps {
   title: string;
   description?: ReactNode;
   children: ReactNode;
-}) {
+}
+
+export function AuthPage({ title, description, children }: AuthPageProps) {
   return (
     <main className="flex min-h-svh items-center justify-center p-6">
       <Card className="w-full max-w-sm">

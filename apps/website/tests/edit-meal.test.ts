@@ -113,7 +113,7 @@ describe("saving an edited Meal", () => {
     const html = await (await anna.request(`/meals/${id}`)).text();
     expect(html).toContain(String.raw`Saved \\\"Lentil soup\\\".`);
     expect(text(html)).toMatch(
-      /Lentil soup Now with lentils\. by you Public .*Ingredients 0 \/ 3 lentils salt water 1 Season\. 2 Boil\. 3 Serve\. /,
+      /Lentil soup .*Now with lentils\. by you Public .*Ingredients 0 \/ 3 lentils salt water 1 Season\. 2 Boil\. 3 Serve\. /,
     );
     expect(text(await (await request(`/meals/${id}`)).text())).toContain("by Anna");
   });
@@ -163,7 +163,7 @@ describe("saving an edited Meal", () => {
     expect(text(html)).toContain("Each Step can be at most 2000 characters.");
     expect(html).toContain('value="Kept description"');
     const page = text(await (await anna.request(`/meals/${id}`)).text());
-    expect(page).toMatch(/Soup by you .*water/);
+    expect(page).toMatch(/Soup .*by you .*water/);
     expect(page).not.toContain("Kept description");
   });
 });
@@ -183,7 +183,7 @@ describe("another User's Meal", () => {
     expect((await bo.request(`/meals/${id}`)).status).toBe(200);
     expect((await bo.request(`/meals/${id}/edit`)).status).toBe(403);
     expect((await bo.postForm(`/meals/${id}/edit`, edit)).status).toBe(403);
-    expect(text(await (await request(`/meals/${id}`)).text())).toMatch(/Soup by Anna .*water/);
+    expect(text(await (await request(`/meals/${id}`)).text())).toMatch(/Soup .*by Anna .*water/);
   });
 
   it("is 403 to edit or save when it's Built-in", async () => {
@@ -203,7 +203,7 @@ describe("another User's Meal", () => {
     expect((await bo.request(`/meals/${id}/edit`)).status).toBe(404);
     expect((await bo.postForm(`/meals/${id}/edit`, edit)).status).toBe(404);
     expect(text(await (await anna.request(`/meals/${id}`)).text())).toMatch(
-      /Secret stew by you Private .*1 secret/,
+      /Secret stew .*by you Private .*1 secret/,
     );
   });
 

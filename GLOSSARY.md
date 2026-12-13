@@ -45,3 +45,7 @@ _Avoid_: Moderator, superuser
 **Module**:
 A feature of the website app, such as Meals, in its own folder under `apps/website/app/modules/`. Other code reaches a Module only through its entry points, the files at its root; everything in its subfolders is hidden. Unlike a workspace package, a Module depends on the app's runtime.
 _Avoid_: Package, feature folder
+
+**Shell**:
+The shared sidebar and top bar around the Meal pages and Settings, defined once in the `shell` Module. Sign-in and choose-username are outside it.
+_Avoid_: Layout, chrome, frame

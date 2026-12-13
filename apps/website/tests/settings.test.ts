@@ -24,7 +24,7 @@ function text(html: string) {
 
 function accountText(html: string) {
   return html
-    .match(/<a[^>]*data-account[^>]*>(.*?)<\/a>/s)?.[1]
+    .match(/<(a|button)[^>]*data-account[^>]*>(.*?)<\/\1>/s)?.[2]
     ?.replace(/<[^>]*>/g, "")
     .trim();
 }
@@ -138,7 +138,7 @@ describe("deleting the account", () => {
     const response = await deleteAccount(anna, "  aNNa ");
 
     expect(expectRedirect(response)).toBe("/");
-    expect(accountText(await (await anna.request("/")).text())).toBe("Sign in");
+    expect(accountText(await (await anna.request("/meals")).text())).toBe("Sign in");
     expect((await request(`/meals/${publicMeal}`)).status).toBe(404);
     expect(await rowCounts()).toEqual({ users: 0, meals: 0, ingredients: 0, steps: 0 });
   });

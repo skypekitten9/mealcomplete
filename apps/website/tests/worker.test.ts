@@ -20,27 +20,6 @@ function expectInOrder(html: string, texts: string[]) {
   expect(positions).toEqual([...positions].sort((a, b) => a - b));
 }
 
-function linkText(html: string, href: string) {
-  const link = html.match(new RegExp(`<a[^>]*href="${href}"[^>]*>(.*?)</a>`, "s"))?.[1];
-  return link?.replace(/<[^>]*>/g, "").trim();
-}
-
-describe("root route", () => {
-  it("links to the Meals", async () => {
-    const response = await request("/");
-
-    expect(response.status).toBe(200);
-    expect(await response.text()).toContain('href="/meals"');
-  });
-
-  it("server-renders the Celebrate button", async () => {
-    const response = await request("/");
-
-    expect(response.status).toBe(200);
-    expect(await response.text()).toContain('aria-label="Celebrate"');
-  });
-});
-
 describe("Meal list", () => {
   it("lists every seeded Meal by name, sorted by name", async () => {
     const response = await request("/meals");
@@ -67,14 +46,6 @@ describe("Meal list", () => {
     expect(html).toContain("+8 more");
     expect(html).toContain("4 Ingredients · 0 Steps");
     expect(html).toContain('href="/meals/1"');
-  });
-
-  it("shows a breadcrumb reading Mealcomplete / Meals", async () => {
-    const html = await (await request("/meals")).text();
-
-    const breadcrumb = html.match(/<nav aria-label="breadcrumb".*?<\/nav>/s)?.[0] ?? "";
-    expect(linkText(breadcrumb, "/")).toBe("Mealcomplete");
-    expect(breadcrumb.replace(/<[^>]*>/g, "")).toMatch(/^\s*Mealcomplete\s*Meals\s*$/);
   });
 });
 
@@ -104,15 +75,6 @@ describe("Meal page", () => {
       "Add the tomatoes, cover and simmer gently for at least 45 minutes.",
       "Cook the spaghetti, toss it with the sauce and serve with Parmesan.",
     ]);
-  });
-
-  it("shows a breadcrumb back to the home page and the Meal list", async () => {
-    const html = await (await request("/meals/3")).text();
-
-    const breadcrumb = html.match(/<nav aria-label="breadcrumb".*?<\/nav>/s)?.[0] ?? "";
-    expect(linkText(breadcrumb, "/")).toBe("Mealcomplete");
-    expect(linkText(breadcrumb, "/meals")).toBe("Meals");
-    expectInOrder(breadcrumb, ["Mealcomplete", "Meals", "Spaghetti bolognese"]);
   });
 
   it("says when a Meal doesn't have a Recipe yet", async () => {
@@ -164,14 +126,14 @@ describe("unknown route", () => {
 
 describe("theme", () => {
   it("follows the system when no theme is chosen", async () => {
-    expect(await htmlTag(await request("/"))).toContain('data-theme="system"');
+    expect(await htmlTag(await request("/meals"))).toContain('data-theme="system"');
   });
 
   it("renders a chosen theme on the next page load", async () => {
     const chosen = await chooseTheme("dark");
     const cookie = chosen.headers.get("Set-Cookie")?.split(";")[0] ?? "";
 
-    const html = await htmlTag(await request("/", { headers: { Cookie: cookie } }));
+    const html = await htmlTag(await request("/meals", { headers: { Cookie: cookie } }));
 
     expect(html).toContain('data-theme="dark"');
     expect(html).toContain('class="dark"');
@@ -185,7 +147,7 @@ describe("theme", () => {
   });
 
   it("falls back to the system theme when the cookie is invalid", async () => {
-    const response = await request("/", { headers: { Cookie: "theme=garbage" } });
+    const response = await request("/meals", { headers: { Cookie: "theme=garbage" } });
 
     expect(await htmlTag(response)).toContain('data-theme="system"');
   });

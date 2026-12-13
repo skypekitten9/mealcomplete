@@ -1,8 +1,15 @@
 import { requireUser } from "../modules/auth/index.server";
 import { EditMealPage } from "../modules/meals";
 import { findMealToEdit, saveMeal } from "../modules/meals/index.server";
+import { breadcrumbs } from "../modules/shell";
 import { getD1 } from "../db/client.server";
 import type { Route } from "./+types/edit-meal";
+
+export const handle = breadcrumbs(({ meal }: Route.ComponentProps["loaderData"]) => [
+  { label: "Meals", to: "/meals" },
+  { label: meal.name, to: `/meals/${meal.id}` },
+  { label: "Edit" },
+]);
 
 export async function loader({ params, context }: Route.LoaderArgs) {
   const user = requireUser(context);

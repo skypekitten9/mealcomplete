@@ -1,8 +1,11 @@
 import { getUser } from "../modules/auth/index.server";
 import { MealList } from "../modules/meals";
 import { listMeals } from "../modules/meals/index.server";
+import { breadcrumbs } from "../modules/shell";
 import { getD1 } from "../db/client.server";
 import type { Route } from "./+types/meals";
+
+export const handle = breadcrumbs(() => [{ label: "Meals" }]);
 
 export function meta(): Route.MetaDescriptors {
   return [{ title: "Meals" }];

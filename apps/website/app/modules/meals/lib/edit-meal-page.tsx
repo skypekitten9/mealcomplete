@@ -21,7 +21,6 @@ export function EditMealPage({
     <MealEditor
       key={rejected ? JSON.stringify(rejected.values) : "saved"}
       title={`Edit ${meal.name}`}
-      breadcrumb={meal.name}
       initial={rejected?.values ?? meal.values}
       errors={rejected?.errors}
       submitLabel="Save changes"

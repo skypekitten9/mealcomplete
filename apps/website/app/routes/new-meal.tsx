@@ -1,8 +1,11 @@
 import { requireUser } from "../modules/auth/index.server";
 import { NewMealPage } from "../modules/meals";
 import { createMeal } from "../modules/meals/index.server";
+import { breadcrumbs } from "../modules/shell";
 import { getD1 } from "../db/client.server";
 import type { Route } from "./+types/new-meal";
+
+export const handle = breadcrumbs(() => [{ label: "Meals", to: "/meals" }, { label: "New Meal" }]);
 
 export function meta(): Route.MetaDescriptors {
   return [{ title: "New Meal" }];

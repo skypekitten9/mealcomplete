@@ -5,8 +5,8 @@ import { expectRedirect, request } from "./http";
 import { chooseUsername, signIn, signUp } from "./users";
 
 function accountName(html: string) {
-  return /<a[^>]*data-account[^>]*>(.*?)<\/a>/s
-    .exec(html)?.[1]
+  return /<(a|button)[^>]*data-account[^>]*>(.*?)<\/\1>/s
+    .exec(html)?.[2]
     ?.replace(/<[^>]*>/g, "")
     .trim();
 }

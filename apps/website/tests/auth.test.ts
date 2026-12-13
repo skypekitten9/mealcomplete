@@ -2,27 +2,27 @@ import { describe, expect, it } from "vite-plus/test";
 import { Browser, expectRedirect, postForm, request } from "./http";
 import { chooseUsername, signIn, signUp } from "./users";
 
-function accountLink(html: string) {
-  const link = html.match(/<a([^>]*data-account[^>]*)>(.*?)<\/a>/s);
-  if (!link) return null;
-  const href = link[1]?.match(/href="([^"]*)"/)?.[1]?.replaceAll("&amp;", "&");
-  return { href, text: link[2]?.replace(/<[^>]*>/g, "").trim() };
+function accountEntry(html: string) {
+  const entry = html.match(/<(a|button)([^>]*data-account[^>]*)>(.*?)<\/\1>/s);
+  if (!entry) return null;
+  const href = entry[2]?.match(/href="([^"]*)"/)?.[1]?.replaceAll("&amp;", "&");
+  return { href, text: entry[3]?.replace(/<[^>]*>/g, "").trim() };
 }
 
-describe("header account control", () => {
+describe("the visitor's account entry", () => {
   it("shows visitors Sign in, returning to the page they're on", async () => {
     const html = await (await request("/meals?sort=name")).text();
 
-    expect(accountLink(html)).toEqual({
+    expect(accountEntry(html)).toEqual({
       href: "/sign-in?returnTo=%2Fmeals%3Fsort%3Dname",
       text: "Sign in",
     });
   });
 
-  it("shows Sign in on the home page", async () => {
-    const html = await (await request("/")).text();
+  it("shows visitors Sign in on a Meal page, returning to that Meal", async () => {
+    const html = await (await request("/meals/1")).text();
 
-    expect(accountLink(html)?.text).toBe("Sign in");
+    expect(accountEntry(html)).toEqual({ href: "/sign-in?returnTo=%2Fmeals%2F1", text: "Sign in" });
   });
 });
 
@@ -70,7 +70,7 @@ describe("fake sign-in", () => {
 
     const again = await signIn("anna@example.com");
 
-    expect(accountLink(await (await again.request("/meals")).text())?.text).toBe("Anna");
+    expect(accountEntry(await (await again.request("/meals")).text())?.text).toBe("Anna");
   });
 
   it("refuses an empty email", async () => {
@@ -127,7 +127,7 @@ describe("Username step gate", () => {
     const response = await browser.postForm("/sign-out", {});
 
     expect(expectRedirect(response)).toBe("/");
-    expect(accountLink(await (await browser.request("/meals")).text())?.text).toBe("Sign in");
+    expect(accountEntry(await (await browser.request("/meals")).text())?.text).toBe("Sign in");
   });
 
   it("leaves visitors alone", async () => {
@@ -150,15 +150,15 @@ describe("settings", () => {
     expect((await browser.request("/settings")).status).toBe(200);
   });
 
-  it("shows the User's Username and a Sign out button", async () => {
+  it("shows the User's Username and no sign-out form", async () => {
     const browser = await signUp("anna@example.com", "Anna");
 
     const response = await browser.request("/settings");
 
     expect(response.status).toBe(200);
     const html = await response.text();
-    expect(html).toContain("Anna");
-    expect(html).toMatch(/<form[^>]*action="\/sign-out"/);
+    expect(html).toMatch(/<input[^>]*name="username"[^>]*value="Anna"/);
+    expect(html).not.toMatch(/<form[^>]*action="\/sign-out"/);
   });
 
   it("signs the User out, clearing the session", async () => {
@@ -170,7 +170,7 @@ describe("settings", () => {
     expect(expectRedirect(await browser.request("/settings"))).toBe(
       "/sign-in?returnTo=%2Fsettings",
     );
-    expect(accountLink(await (await browser.request("/meals")).text())?.text).toBe("Sign in");
+    expect(accountEntry(await (await browser.request("/meals")).text())?.text).toBe("Sign in");
   });
 });
 
@@ -212,13 +212,13 @@ describe("Username step", () => {
     },
   );
 
-  it("shows the Username as typed, linking to settings", async () => {
+  it("shows the Username as typed", async () => {
     const browser = await signIn("new@example.com");
     await chooseUsername(browser, "  Anna.B  ");
 
     const html = await (await browser.request("/meals")).text();
 
-    expect(accountLink(html)).toEqual({ href: "/settings", text: "Anna.B" });
+    expect(accountEntry(html)?.text).toBe("Anna.B");
   });
 
   it("sends a User who already has a Username on to the return path", async () => {

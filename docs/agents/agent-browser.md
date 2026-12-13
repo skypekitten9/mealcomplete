@@ -27,11 +27,12 @@ printed a different one, use that.
 
 ```bash
 agent-browser open 'http://localhost:5173/sign-in?returnTo=/meals'
+agent-browser wait --fn 'Object.keys(document.querySelector("main form button")).some(k => k.startsWith("__reactProps"))'
 agent-browser click 'main form:has(input[value="cook@example.com"]) button'
 agent-browser wait --text 'Signed in as Cora_Cook'
 ```
 
-The dev bar in the bottom-left corner names who is signed in and switches to another seeded User without signing out. Any other email signs in a fresh person, who picks a Username first.
+The dev bar in the bottom-right corner names who is signed in and switches to another seeded User without signing out. Any other email signs in a fresh person, who picks a Username first.
 
 ### Reading the page
 

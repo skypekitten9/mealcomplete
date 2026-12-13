@@ -1,6 +1,6 @@
 import { useSyncExternalStore, type ReactElement } from "react";
 import { createRoot } from "react-dom/client";
-import { createRoutesStub } from "react-router";
+import { createRoutesStub, redirect } from "react-router";
 import type { loader as rootLoader } from "~/root";
 
 export { allowConsoleMessages } from "./console-guard";
@@ -13,11 +13,14 @@ export function unmountPages() {
   for (const unmount of mounted.splice(0)) unmount();
 }
 
-export function renderPage(element: ReactElement) {
+export function renderPage(
+  element: ReactElement,
+  { account = { kind: "unavailable" } }: { account?: RootLoaderData["account"] } = {},
+) {
   let current = element;
   let rootData: RootLoaderData = {
     theme: "light",
-    account: { kind: "unavailable" },
+    account,
     notice: null,
     fakeSignIn: false,
   };
@@ -40,12 +43,20 @@ export function renderPage(element: ReactElement) {
       HydrateFallback: () => null,
       Component: Page,
       children: [
+        { path: "*", Component: () => null },
         {
           path: "theme",
           async action({ request }) {
             const theme = (await request.formData()).get("theme") as RootLoaderData["theme"];
             rootData = { ...rootData, theme };
             return null;
+          },
+        },
+        {
+          path: "sign-out",
+          action() {
+            rootData = { ...rootData, account: { kind: "visitor" } };
+            return redirect("/");
           },
         },
       ],

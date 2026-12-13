@@ -7,6 +7,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@workspace/ui/components/card";
+import { PageHeader } from "@workspace/ui/components/page-header";
 import { PlusIcon } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useFetcher } from "react-router";
@@ -17,7 +18,6 @@ import { MealCardSkeleton } from "./meal-card-skeleton";
 import { MEAL_PAGE_SIZE, mealListPath } from "./meal-list-query";
 import { MealListTabs } from "./meal-list-tabs";
 import { MealListToolbar } from "./meal-list-toolbar";
-import { MealsLayout } from "./meals-layout";
 import { NoMealsYet } from "./no-meals-yet";
 import { VisibilityBadge } from "./visibility-badge";
 
@@ -25,27 +25,29 @@ export function MealList({ listing }: { listing: MealListing }) {
   const { query, total, myMealCount } = listing;
   const canSignIn = useAccount().kind !== "unavailable";
   return (
-    <MealsLayout>
-      <div className="flex items-center justify-between gap-4">
-        <h1 className="font-heading text-3xl font-semibold">Meals</h1>
-        <div className="flex flex-wrap justify-end gap-2">
-          {canSignIn && myMealCount === null && (
-            <Button
-              variant="outline"
-              render={<Link to="/sign-in?returnTo=%2Fmeals" />}
-              nativeButton={false}
-            >
-              Sign in to create your own Meals
-            </Button>
-          )}
-          {canSignIn && (
-            <Button render={<Link to="/meals/new" />} nativeButton={false}>
-              <PlusIcon data-icon="inline-start" />
-              New Meal
-            </Button>
-          )}
-        </div>
-      </div>
+    <>
+      <PageHeader
+        title="Meals"
+        actions={
+          canSignIn && (
+            <>
+              {myMealCount === null && (
+                <Button
+                  variant="outline"
+                  render={<Link to="/sign-in?returnTo=%2Fmeals" />}
+                  nativeButton={false}
+                >
+                  Sign in to create your own Meals
+                </Button>
+              )}
+              <Button render={<Link to="/meals/new" />} nativeButton={false}>
+                <PlusIcon data-icon="inline-start" />
+                New Meal
+              </Button>
+            </>
+          )
+        }
+      />
       {myMealCount !== null && (
         <div className="mt-6">
           <MealListTabs tab={query.tab} myMealCount={myMealCount} />
@@ -65,7 +67,7 @@ export function MealList({ listing }: { listing: MealListing }) {
           )}
         </>
       )}
-    </MealsLayout>
+    </>
   );
 }
 

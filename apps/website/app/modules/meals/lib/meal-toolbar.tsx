@@ -7,12 +7,16 @@ import { DeleteButton, VisibilityButton } from "./meal-page-buttons";
 
 type ToolbarMeal = Pick<Meal, "id" | "name" | "can" | "creator">;
 
-export function MealToolbar({ meal }: { meal: ToolbarMeal }) {
-  if (meal.can.adminBanner) return <AdminBanner meal={meal} />;
+export function mealActions(meal: ToolbarMeal) {
+  if (meal.can.adminBanner) return { banner: <AdminBanner meal={meal} />, toolbar: null };
+  return { banner: null, toolbar: <MealToolbar meal={meal} /> };
+}
+
+function MealToolbar({ meal }: { meal: ToolbarMeal }) {
   const { edit, changeVisibilityTo, delete: mayDelete } = meal.can;
   if (!edit && !changeVisibilityTo && !mayDelete) return null;
   return (
-    <div className="float-right ml-4 flex gap-2">
+    <div className="flex gap-2">
       <Actions meal={meal} deleteVerb="Delete" />
     </div>
   );
