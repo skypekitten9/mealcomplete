@@ -14,7 +14,7 @@ import { ThemeToggle } from "~/modules/theme";
 
 export function MealsLayout({ mealName, children }: { mealName?: string; children: ReactNode }) {
   return (
-    <div className="min-h-svh bg-muted/40">
+    <div className="min-h-svh">
       <PageHeader mealName={mealName} />
       <main className="mx-auto max-w-5xl p-4 pb-12">{children}</main>
     </div>

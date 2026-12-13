@@ -19,7 +19,7 @@ export function AuthPage({
   children: ReactNode;
 }) {
   return (
-    <main className="flex min-h-svh items-center justify-center bg-muted/40 p-6">
+    <main className="flex min-h-svh items-center justify-center p-6">
       <Card className="w-full max-w-sm">
         <CardHeader>
           <Link to="/" className="flex items-center gap-2 text-brand">
