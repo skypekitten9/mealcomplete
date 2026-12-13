@@ -260,7 +260,7 @@ function MobileSheet({
   );
 }
 
-const content = "mx-auto w-full max-w-5xl p-4 pb-24";
+const content = "mx-auto w-full max-w-5xl px-4 pt-10 pb-24";
 
 // ---------- Variant A: classic sidebar + top bar (the agreed design) ----------
 
