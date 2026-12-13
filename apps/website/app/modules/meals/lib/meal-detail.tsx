@@ -68,7 +68,7 @@ function Ingredients({ ingredients }: { ingredients: string[] }) {
             const isTicked = ticked.has(index);
             return (
               <li key={index}>
-                <label className="flex cursor-pointer items-start gap-2 rounded-md p-1 hover:bg-muted">
+                <label className="flex items-start gap-2 rounded-md p-1 hover:bg-muted">
                   <Checkbox
                     className="mt-0.5"
                     checked={isTicked}
