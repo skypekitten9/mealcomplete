@@ -13,21 +13,25 @@ export function DeleteAccountForm({
   username,
   mealCount,
   refused,
+  bare = false,
 }: {
   username: string;
   mealCount: number;
   refused?: DeletionRefusal;
+  bare?: boolean; // PROTOTYPE — drop the heading and divider when a card supplies them
 }) {
   const meals = mealCount === 1 ? "1 Meal" : `${mealCount} Meals`;
   return (
-    <Form method="post" className="mt-8 border-t pt-6">
+    <Form method="post" className={bare ? undefined : "mt-8 border-t pt-6"}>
       <FieldGroup>
-        <div>
-          <h2 className="font-heading text-lg font-medium">Delete account</h2>
-          <p className="text-sm text-muted-foreground">
-            This permanently deletes your account and your {meals}. There's no undo.
-          </p>
-        </div>
+        {!bare && (
+          <div>
+            <h2 className="font-heading text-lg font-medium">Delete account</h2>
+            <p className="text-sm text-muted-foreground">
+              This permanently deletes your account and your {meals}. There's no undo.
+            </p>
+          </div>
+        )}
         {refused === "failed" && (
           <p role="alert" className="text-sm text-destructive">
             {refusalMessages.failed}
@@ -44,7 +48,13 @@ export function DeleteAccountForm({
           />
           {refused === "mismatch" && <FieldError>{refusalMessages.mismatch}</FieldError>}
         </Field>
-        <Button type="submit" name="intent" value="delete-account" variant="destructive">
+        <Button
+          type="submit"
+          name="intent"
+          value="delete-account"
+          variant="destructive"
+          className={bare ? "self-start" : undefined}
+        >
           Delete account
         </Button>
       </FieldGroup>

@@ -12,7 +12,7 @@ export function MealToolbar({ meal }: { meal: ToolbarMeal }) {
   const { edit, changeVisibilityTo, delete: mayDelete } = meal.can;
   if (!edit && !changeVisibilityTo && !mayDelete) return null;
   return (
-    <div className="float-right ml-4 flex gap-2">
+    <div className="flex gap-2">
       <Actions meal={meal} deleteVerb="Delete" />
     </div>
   );

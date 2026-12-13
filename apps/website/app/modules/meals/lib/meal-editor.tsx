@@ -11,6 +11,7 @@ import {
   FieldSet,
   FieldTitle,
 } from "@workspace/ui/components/field";
+import { PageHeader } from "@workspace/ui/components/page-header";
 import { Input } from "@workspace/ui/components/input";
 import { RadioGroup, RadioGroupItem } from "@workspace/ui/components/radio-group";
 import { Textarea } from "@workspace/ui/components/textarea";
@@ -42,7 +43,7 @@ export function MealEditor({
   return (
     <MealsLayout mealName={breadcrumb ?? title}>
       <Form method="post" className="mx-auto flex max-w-2xl flex-col gap-6">
-        <h1 className="font-heading text-3xl font-semibold">{title}</h1>
+        <PageHeader className="mb-0" title={title} />
         {children}
         <FieldGroup>
           <Field data-invalid={errors.name ? true : undefined}>

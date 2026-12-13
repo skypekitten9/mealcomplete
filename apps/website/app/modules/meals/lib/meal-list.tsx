@@ -7,6 +7,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@workspace/ui/components/card";
+import { PageHeader } from "@workspace/ui/components/page-header";
 import { PlusIcon } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useFetcher } from "react-router";
@@ -26,26 +27,30 @@ export function MealList({ listing }: { listing: MealListing }) {
   const canSignIn = useAccount().kind !== "unavailable";
   return (
     <MealsLayout>
-      <div className="flex items-center justify-between gap-4">
-        <h1 className="font-heading text-3xl font-semibold">Meals</h1>
-        <div className="flex flex-wrap justify-end gap-2">
-          {canSignIn && myMealCount === null && (
-            <Button
-              variant="outline"
-              render={<Link to="/sign-in?returnTo=%2Fmeals" />}
-              nativeButton={false}
-            >
-              Sign in to create your own Meals
-            </Button>
-          )}
-          {canSignIn && (
-            <Button render={<Link to="/meals/new" />} nativeButton={false}>
-              <PlusIcon data-icon="inline-start" />
-              New Meal
-            </Button>
-          )}
-        </div>
-      </div>
+      <PageHeader
+        className="mb-0"
+        title="Meals"
+        description="Browse Meals to combine into a Meal Plan."
+        actions={
+          <>
+            {canSignIn && myMealCount === null && (
+              <Button
+                variant="outline"
+                render={<Link to="/sign-in?returnTo=%2Fmeals" />}
+                nativeButton={false}
+              >
+                Sign in to create your own Meals
+              </Button>
+            )}
+            {canSignIn && (
+              <Button render={<Link to="/meals/new" />} nativeButton={false}>
+                <PlusIcon data-icon="inline-start" />
+                New Meal
+              </Button>
+            )}
+          </>
+        }
+      />
       {myMealCount !== null && (
         <div className="mt-6">
           <MealListTabs tab={query.tab} myMealCount={myMealCount} />
