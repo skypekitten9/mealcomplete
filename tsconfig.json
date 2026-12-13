@@ -5,7 +5,6 @@
     "moduleResolution": "nodenext",
     "allowImportingTsExtensions": true,
     "esModuleInterop": true,
-    "skipLibCheck": true,
     "allowJs": true
   },
   "exclude": ["node_modules", ".agents", ".claude/skills"]

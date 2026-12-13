@@ -9,7 +9,7 @@
     "build": "vp build",
     "preview": "vp preview",
     "test": "vp test",
-    "typegen": "wrangler types && react-router typegen",
+    "typegen": "wrangler types --env-file /dev/null --strict-vars=false && react-router typegen",
     "postinstall": "vp run typegen",
     "db:generate": "drizzle-kit generate",
     "lint:boundaries": "depcruise app"
