@@ -25,6 +25,7 @@ import {
   ChevronsUpDownIcon,
   CircleUserIcon,
   LeafIcon,
+  LogInIcon,
   LogOutIcon,
   MenuIcon,
   PanelLeftIcon,
@@ -34,7 +35,7 @@ import {
 } from "lucide-react";
 import { Fragment, useState, type ReactNode } from "react";
 import { Link, Outlet, useLocation, useMatches, useSubmit } from "react-router";
-import { AccountControl, useAccount } from "~/modules/auth";
+import { signInPath, useAccount } from "~/modules/auth";
 import { CelebrateButton } from "~/modules/celebrate";
 import { ThemeToggle } from "~/modules/theme";
 import { PrototypeSwitcher, shellVariants, useVariant } from "./prototype-switcher";
@@ -123,28 +124,41 @@ function Brand({ compact = false }: { compact?: boolean }) {
   );
 }
 
-function AccountMenu({ inSidebar = false }: { inSidebar?: boolean }) {
+function SidebarAccount({ collapsed = false }: { collapsed?: boolean }) {
   const account = useAccount();
   const submit = useSubmit();
-  if (account.kind !== "user") return <AccountControl />;
+  const location = useLocation();
+  const look = cn(
+    "flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left text-sm hover:bg-sidebar-accent",
+    collapsed && "justify-center px-0",
+  );
+  if (account.kind === "visitor") {
+    const returnTo = `${location.pathname}${location.search}`;
+    return (
+      <Link
+        data-account
+        to={`${signInPath}?${new URLSearchParams({ returnTo })}`}
+        title={collapsed ? "Sign in" : undefined}
+        className={look}
+      >
+        <LogInIcon className="size-4 shrink-0" />
+        {!collapsed && <span className="flex-1">Sign in</span>}
+      </Link>
+    );
+  }
+  if (account.kind !== "user") return null;
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger
-        render={
-          <Button
-            variant="ghost"
-            className={cn(inSidebar && "h-auto w-full justify-start px-2 py-2")}
-            aria-label="Account"
-          />
-        }
-      >
-        <CircleUserIcon data-icon="inline-start" />
-        <span className={cn(inSidebar ? "flex-1 truncate text-left" : "hidden sm:inline")}>
-          {account.username}
-        </span>
-        {inSidebar && <ChevronsUpDownIcon className="text-muted-foreground" />}
+      <DropdownMenuTrigger className={look} title={collapsed ? account.username : undefined}>
+        <CircleUserIcon className="size-4 shrink-0" />
+        {!collapsed && (
+          <>
+            <span className="flex-1 truncate">{account.username}</span>
+            <ChevronsUpDownIcon className="size-4 text-muted-foreground" />
+          </>
+        )}
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" side={inSidebar ? "top" : "bottom"}>
+      <DropdownMenuContent align="start" side="top">
         <DropdownMenuGroup>
           <DropdownMenuLabel>Signed in as {account.username}</DropdownMenuLabel>
         </DropdownMenuGroup>
@@ -211,12 +225,11 @@ function NavItems({
   );
 }
 
-function Actions({ account = true }: { account?: boolean }) {
+function Actions(_: { account?: boolean }) {
   return (
     <div className="flex shrink-0 items-center gap-1">
       <CelebrateButton />
       <ThemeToggle />
-      {account && <AccountMenu />}
     </div>
   );
 }
@@ -266,9 +279,13 @@ function VariantA() {
           <Brand compact={collapsed} />
         </div>
         <NavItems collapsed={collapsed} />
+        <div className="flex-1" />
+        <SidebarAccount collapsed={collapsed} />
       </aside>
       <MobileSheet open={mobileOpen} onClose={() => setMobileOpen(false)}>
         <NavItems onNavigate={() => setMobileOpen(false)} />
+        <div className="flex-1" />
+        <SidebarAccount />
       </MobileSheet>
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-10 flex h-14 items-center gap-2 border-b bg-background/80 px-4 backdrop-blur">
@@ -380,12 +397,12 @@ function VariantC() {
         </div>
         <NavItems collapsed={collapsed} />
         <div className="flex-1" />
-        {!collapsed && <AccountMenu inSidebar />}
+        <SidebarAccount collapsed={collapsed} />
       </aside>
       <MobileSheet open={mobileOpen} onClose={() => setMobileOpen(false)}>
         <NavItems onNavigate={() => setMobileOpen(false)} />
         <div className="flex-1" />
-        <AccountMenu inSidebar />
+        <SidebarAccount />
       </MobileSheet>
       <div className="flex min-w-0 flex-1 flex-col md:py-2 md:pr-2">
         <div className="flex flex-1 flex-col bg-background md:rounded-xl md:border md:shadow-sm">

@@ -126,7 +126,7 @@ function Row({
         </h2>
         <p className="text-sm text-muted-foreground">{description}</p>
       </div>
-      <div className={cn(danger && "rounded-xl border border-destructive/40 p-4")}>{children}</div>
+      <div>{children}</div>
     </section>
   );
 }

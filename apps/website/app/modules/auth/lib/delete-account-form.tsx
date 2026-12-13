@@ -44,6 +44,7 @@ export function DeleteAccountForm({
             name="confirmation"
             required
             autoComplete="off"
+            className={bare ? "max-w-sm" : undefined}
             aria-invalid={refused === "mismatch" ? true : undefined}
           />
           {refused === "mismatch" && <FieldError>{refusalMessages.mismatch}</FieldError>}
