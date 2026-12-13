@@ -30,7 +30,6 @@ export function MealList({ listing }: { listing: MealListing }) {
       <PageHeader
         className="mb-0"
         title="Meals"
-        description="Browse Meals to combine into a Meal Plan."
         actions={
           <>
             {canSignIn && myMealCount === null && (

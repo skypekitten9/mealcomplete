@@ -34,7 +34,7 @@ export function PrototypeSettings(props: SettingsProps) {
 }
 
 function Header({ user }: SettingsProps) {
-  return <PageHeader title="Settings" description={`Signed in as ${user.username}`} />;
+  return <PageHeader title="Settings" />;
 }
 
 function UsernameForm({ user, rejected, inline = false }: SettingsProps & { inline?: boolean }) {
