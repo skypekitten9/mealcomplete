@@ -1,24 +1,10 @@
-import type { ComponentProps } from "react";
 import { afterEach, describe, expect, it } from "vite-plus/test";
 import { page } from "vite-plus/test/browser";
 import { renderPage } from "../../../../tests/browser/render-page";
 import { EditMealPage } from "../index";
+import { porridge } from "./porridge";
 
-type Meal = ComponentProps<typeof EditMealPage>["meal"];
-
-const someoneElsesMeal: Meal = {
-  id: 1,
-  name: "Porridge",
-  values: {
-    name: "Porridge",
-    description: "",
-    ingredients: ["50 g oats"],
-    steps: ["Simmer for 5 minutes."],
-    visibility: "public",
-  },
-  chooseVisibility: false,
-  editingAsAdmin: true,
-};
+const someoneElsesMeal = { ...porridge, editingAsAdmin: true };
 
 type Rgb = [number, number, number];
 
