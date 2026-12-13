@@ -37,8 +37,8 @@ The `mealcomplete/no-comments` lint rule rejects every comment except tool direc
 - A `*-resize` cursor, such as `col-resize` or `e-resize`, for something resizable.
 - `not-allowed` for something disabled.
 
-The clickable and disabled cursors come from the `@layer base` block in `packages/ui/src/styles/globals.css`, so components and app code don't set `cursor-pointer`, `cursor-default` or `cursor-not-allowed`. Only cursors with another meaning, like resize, are set on the component.
+The clickable and disabled cursors come from the `@layer base` block in `packages/ui/src/styles/globals.css`, so components and app code don't set `cursor-pointer`, `cursor-default` or `cursor-not-allowed`; the `mealcomplete/no-cursor-utility` lint rule rejects them. Only cursors with another meaning, like resize, are set on the component.
 
-Disabled elements keep their pointer events, so the `not-allowed` cursor and tooltips still show. Don't add `pointer-events-none` for a disabled state. Guard hover and active styles instead, e.g. `not-data-disabled:hover:` or `not-disabled:not-aria-disabled:hover:`.
+Disabled elements keep their pointer events, so the `not-allowed` cursor and tooltips still show. Don't add `pointer-events-none` for a disabled state; the same lint rule rejects it on a `disabled` variant. Guard hover and active styles instead, e.g. `not-data-disabled:hover:` or `not-disabled:not-aria-disabled:hover:`.
 
 `aria-disabled` doesn't block clicks, and nothing else will. So an `aria-disabled` element doesn't carry an action (`href`, `onClick` or a `render` link) unless the handler itself refuses while disabled. Prefer native `disabled` where the element supports it.

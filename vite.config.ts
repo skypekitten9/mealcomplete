@@ -18,6 +18,7 @@ export default defineConfig({
       "mealcomplete/no-arbitrary-color": "error",
       "mealcomplete/no-duplicate-sibling-key": "error",
       "mealcomplete/no-comments": "error",
+      "mealcomplete/no-cursor-utility": "error",
     },
     options: { typeAware: true, typeCheck: true },
   },

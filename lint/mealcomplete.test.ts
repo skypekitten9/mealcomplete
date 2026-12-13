@@ -1,3 +1,4 @@
+// oxlint-disable mealcomplete/no-cursor-utility
 import { RuleTester } from "vite-plus/lint/plugins-dev";
 import { describe, it } from "vite-plus/test";
 import plugin from "./mealcomplete.js";
@@ -116,6 +117,52 @@ tester.run("no-comments", noComments, {
     {
       code: "// @ts-checked",
       errors: [{ messageId: "noComments" }],
+    },
+  ],
+});
+
+tester.run("no-cursor-utility", plugin.rules["no-cursor-utility"], {
+  valid: [
+    'const className = "flex items-center";',
+    'const className = "cursor-col-resize in-data-[side=left]:cursor-w-resize";',
+    'const className = "cursor-grab active:cursor-grabbing";',
+    'const className = "[&_svg]:pointer-events-none pointer-events-none";',
+    'const className = "not-data-disabled:hover:bg-muted";',
+    'const className = "cursor-pointers";',
+    "const meal = 1;",
+  ],
+  invalid: [
+    {
+      code: 'const className = "flex cursor-pointer";',
+      errors: [{ messageId: "noCursorUtility" }],
+    },
+    {
+      code: 'const className = "cursor-default flex";',
+      errors: [{ messageId: "noCursorUtility" }],
+    },
+    {
+      code: 'const className = "disabled:cursor-not-allowed";',
+      errors: [{ messageId: "noCursorUtility" }],
+    },
+    {
+      code: "const className = `flex ${extra} cursor-pointer`;",
+      errors: [{ messageId: "noCursorUtility" }],
+    },
+    {
+      code: 'const className = "disabled:pointer-events-none";',
+      errors: [{ messageId: "noDisabledPointerEvents" }],
+    },
+    {
+      code: 'const className = "flex aria-disabled:pointer-events-none";',
+      errors: [{ messageId: "noDisabledPointerEvents" }],
+    },
+    {
+      code: 'const className = "group-data-[disabled=true]:pointer-events-none";',
+      errors: [{ messageId: "noDisabledPointerEvents" }],
+    },
+    {
+      code: 'const className = "data-disabled:pointer-events-none cursor-default";',
+      errors: [{ messageId: "noCursorUtility" }, { messageId: "noDisabledPointerEvents" }],
     },
   ],
 });
