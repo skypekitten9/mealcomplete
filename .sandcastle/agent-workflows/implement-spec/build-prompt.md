@@ -28,9 +28,7 @@ apps/website/app/modules/README.md before you add to or import a Module.
   request.
 - Leave `.github/` untouched.
 - When the change shows in the UI, save a before and an after screenshot as
-  PNGs in /tmp/evidence/. docs/agents/agent-browser.md says how. Run
-  `vp run website#db:migrate:local` once before `vp run dev`, so the local D1
-  has its tables.
+  PNGs in /tmp/evidence/. docs/agents/agent-browser.md says how.
 
 Write your summary to /tmp/pr-body.md in the voice of the pr skill,
 .agents/skills/pr/SKILL.md: what the ticket asked for, what you built, what

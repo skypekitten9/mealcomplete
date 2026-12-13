@@ -33,6 +33,6 @@ Include filenames, and lines of code. Remember that the agent that implements wi
      - whether it's a one-way or a two-way door
      - the duplicates closed onto it, crediting by number any detail only they had;
      - last, the open questions a human has to settle. An empty list is a claim, and usually a wrong one.
-   - When an issue shows in the UI, save a screenshot of it as /tmp/evidence/<issue-number>-<name>.png. docs/agents/agent-browser.md says how; run `vp run website#db:migrate:local` once before `vp run dev`. Reference it in that issue's comment by its absolute path, e.g. `![now](/tmp/evidence/12-now.png)`. The workflow uploads them.
+   - When an issue shows in the UI, save a screenshot of it as /tmp/evidence/<issue-number>-<name>.png. docs/agents/agent-browser.md says how. Reference it in that issue's comment by its absolute path, e.g. `![now](/tmp/evidence/12-now.png)`. The workflow uploads them.
 
 You and every subagent are read-only, apart from /tmp/evidence/. The plan is your only output, and you will be asked for it as structured output. The workflow checks it, posts every comment and closes every duplicate.
