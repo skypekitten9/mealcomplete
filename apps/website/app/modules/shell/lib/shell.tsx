@@ -17,7 +17,7 @@ import {
 } from "@workspace/ui/components/sidebar";
 import { CalendarDaysIcon, LeafIcon, UtensilsIcon } from "lucide-react";
 import { Link, Outlet, useLocation } from "react-router";
-import { AccountControl } from "~/modules/auth";
+import { AccountMenu } from "~/modules/auth";
 import { CelebrateButton } from "~/modules/celebrate";
 import { ThemeToggle } from "~/modules/theme";
 import { Breadcrumbs } from "./breadcrumbs";
@@ -48,7 +48,7 @@ export function Shell({ sidebarOpen }: { sidebarOpen: boolean }) {
 }
 
 function AppSidebar() {
-  const { setOpenMobile } = useSidebar();
+  const { setOpenMobile, state, isMobile } = useSidebar();
   const { pathname } = useLocation();
   const inMeals = pathname === "/meals" || pathname.startsWith("/meals/");
   const closeMobile = () => setOpenMobile(false);
@@ -98,7 +98,7 @@ function AppSidebar() {
         </SidebarGroup>
       </SidebarContent>
       <SidebarFooter className="items-start overflow-hidden">
-        <AccountControl />
+        <AccountMenu collapsed={state === "collapsed" && !isMobile} />
       </SidebarFooter>
     </Sidebar>
   );

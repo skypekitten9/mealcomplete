@@ -1,5 +1,5 @@
 export type { Account } from "./lib/account";
-export { AccountControl } from "./lib/account-control";
+export { AccountMenu } from "./lib/account-menu";
 export { FakeSignInForm } from "./lib/fake-sign-in-form";
 export { FakeSignInPage } from "./lib/fake-sign-in-page";
 export { SettingsPage } from "./lib/settings-page";

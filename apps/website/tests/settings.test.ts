@@ -24,7 +24,7 @@ function text(html: string) {
 
 function accountText(html: string) {
   return html
-    .match(/<a[^>]*data-account[^>]*>(.*?)<\/a>/s)?.[1]
+    .match(/<(a|button)[^>]*data-account[^>]*>(.*?)<\/\1>/s)?.[2]
     ?.replace(/<[^>]*>/g, "")
     .trim();
 }

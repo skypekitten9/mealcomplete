@@ -46,11 +46,6 @@ export function SettingsPage({
           </Button>
         </FieldGroup>
       </Form>
-      <Form method="post" action="/sign-out" className="mt-6">
-        <Button type="submit" variant="outline">
-          Sign out
-        </Button>
-      </Form>
       <DeleteAccountForm
         username={user.username}
         mealCount={user.mealCount}
