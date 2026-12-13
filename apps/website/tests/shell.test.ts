@@ -28,6 +28,18 @@ function crumbs(html: string) {
   );
 }
 
+function accountEntry(html: string) {
+  const entry = /<(a|button)([^>]*data-account[^>]*)>(.*?)<\/\1>/s.exec(html);
+  if (!entry) return null;
+  const [, tag, attributes = "", content = ""] = entry;
+  return {
+    tag,
+    menu: attributes.includes('aria-haspopup="menu"'),
+    label: /aria-label="([^"]*)"/.exec(attributes)?.[1],
+    text: content.replace(/<[^>]*>/g, "").trim(),
+  };
+}
+
 async function signedInOwner() {
   const anna = await signUp("anna@example.com", "Anna");
   const id = await createMeal(anna, { name: "Red lentil soup", ingredients: ["lentils"] });
@@ -104,7 +116,12 @@ describe.each(shellPages)("the Shell on $page", ({ path, inMeals, trail }) => {
     expect(html).toContain('aria-label="Celebrate"');
     expect(html).toContain('aria-label="Theme: ');
     expect(html.indexOf("data-account")).toBeGreaterThan(html.indexOf("Meal Plans"));
-    expect(html).toMatch(/<a[^>]*data-account[^>]*>(?:(?!<\/a>).)*Anna/s);
+    expect(accountEntry(html)).toEqual({
+      tag: "button",
+      menu: true,
+      label: undefined,
+      text: "Anna",
+    });
   });
 
   it(inMeals ? "highlights Meals in the nav" : "doesn't highlight Meals in the nav", async () => {
@@ -141,6 +158,24 @@ describe("the sidebar", () => {
     ).text();
 
     expect(sidebarState(html)).toBe("expanded");
+  });
+});
+
+describe("the account entry in a collapsed sidebar", () => {
+  const collapsed = { headers: { Cookie: "sidebar_state=false" } };
+
+  it("shows a signed-in User only the icon, named by their Username", async () => {
+    const { anna } = await signedInOwner();
+
+    const html = await (await anna.request("/meals", collapsed)).text();
+
+    expect(accountEntry(html)).toEqual({ tag: "button", menu: true, label: "Anna", text: "" });
+  });
+
+  it("shows a visitor only the Sign in icon", async () => {
+    const html = await (await request("/meals", collapsed)).text();
+
+    expect(accountEntry(html)).toEqual({ tag: "a", menu: false, label: "Sign in", text: "" });
   });
 });
 

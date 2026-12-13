@@ -30,7 +30,12 @@ export class Browser {
 
   async request(path: string, init: RequestInit = {}) {
     const headers = new Headers(init.headers);
-    if (this.cookies.size > 0) headers.set("Cookie", this.cookieHeader());
+    if (this.cookies.size > 0) {
+      headers.set(
+        "Cookie",
+        [headers.get("Cookie"), this.cookieHeader()].filter(Boolean).join("; "),
+      );
+    }
     const response = await this.send(path, { ...init, headers });
     for (const setCookie of response.headers.getSetCookie()) this.store(setCookie);
     return response;
