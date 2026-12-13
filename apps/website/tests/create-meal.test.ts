@@ -132,7 +132,7 @@ describe("creating a Meal", () => {
     const html = await (await anna.request(`/meals/${id}`)).text();
     expect(html).toContain("<title>Pancakes</title>");
     expect(text(html)).toMatch(/Ingredients 0 \/ 2 flour milk 1 Whisk\. /);
-    expect(text(html)).toContain("Pancakes by you");
+    expect(text(html)).toMatch(/Pancakes .*by you/);
   });
 
   it("gives a Meal with no Steps no Recipe yet", async () => {

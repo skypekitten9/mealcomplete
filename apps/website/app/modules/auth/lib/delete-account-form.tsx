@@ -11,23 +11,14 @@ const refusalMessages: Record<DeletionRefusal, string> = {
 
 export function DeleteAccountForm({
   username,
-  mealCount,
   refused,
 }: {
   username: string;
-  mealCount: number;
   refused?: DeletionRefusal;
 }) {
-  const meals = mealCount === 1 ? "1 Meal" : `${mealCount} Meals`;
   return (
-    <Form method="post" className="mt-8 border-t pt-6">
+    <Form method="post">
       <FieldGroup>
-        <div>
-          <h2 className="font-heading text-lg font-medium">Delete account</h2>
-          <p className="text-sm text-muted-foreground">
-            This permanently deletes your account and your {meals}. There's no undo.
-          </p>
-        </div>
         {refused === "failed" && (
           <p role="alert" className="text-sm text-destructive">
             {refusalMessages.failed}
@@ -40,11 +31,18 @@ export function DeleteAccountForm({
             name="confirmation"
             required
             autoComplete="off"
+            className="max-w-sm"
             aria-invalid={refused === "mismatch" ? true : undefined}
           />
           {refused === "mismatch" && <FieldError>{refusalMessages.mismatch}</FieldError>}
         </Field>
-        <Button type="submit" name="intent" value="delete-account" variant="destructive">
+        <Button
+          type="submit"
+          name="intent"
+          value="delete-account"
+          variant="destructive"
+          className="self-start"
+        >
           Delete account
         </Button>
       </FieldGroup>

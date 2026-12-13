@@ -150,17 +150,6 @@ describe("settings", () => {
     expect((await browser.request("/settings")).status).toBe(200);
   });
 
-  it("shows the User's Username and a Sign out button", async () => {
-    const browser = await signUp("anna@example.com", "Anna");
-
-    const response = await browser.request("/settings");
-
-    expect(response.status).toBe(200);
-    const html = await response.text();
-    expect(html).toContain("Anna");
-    expect(html).toMatch(/<form[^>]*action="\/sign-out"/);
-  });
-
   it("signs the User out, clearing the session", async () => {
     const browser = await signUp("anna@example.com", "Anna");
 

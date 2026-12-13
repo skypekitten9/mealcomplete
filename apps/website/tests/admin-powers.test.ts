@@ -135,7 +135,7 @@ describe("an Admin's save", () => {
 
     expect(response.status).toBe(404);
     expect(text(await (await anna.request(`/meals/${id}`)).text())).toMatch(
-      /Soup by you Private .*water/,
+      /Soup .*by you Private .*water/,
     );
   });
 });
@@ -174,7 +174,9 @@ describe("an Admin making a Meal private", () => {
     expect(list).toContain(String.raw`\\\"Soup\\\" is now private.`);
     expect((await admin.request(`/meals/${id}`)).status).toBe(404);
     expect((await request(`/meals/${id}`)).status).toBe(404);
-    expect(text(await (await anna.request(`/meals/${id}`)).text())).toMatch(/Soup by you Private/);
+    expect(text(await (await anna.request(`/meals/${id}`)).text())).toMatch(
+      /Soup .*by you Private/,
+    );
   });
 
   it("lets the owner make the Meal public again", async () => {
@@ -240,7 +242,7 @@ describe("another User's private Meal", () => {
       expect((await admin.postForm(`/meals/${id}`, { intent })).status).toBe(404);
     }
     expect(text(await (await anna.request(`/meals/${id}`)).text())).toMatch(
-      /Secret stew by you Private .*1 secret/,
+      /Secret stew .*by you Private .*1 secret/,
     );
   });
 });
@@ -251,6 +253,6 @@ it("makes a Meal an Admin creates their own ordinary private Meal", async () => 
 
   expect((await request(`/meals/${id}`)).status).toBe(404);
   const html = text(await (await admin.request(`/meals/${id}`)).text());
-  expect(html).toMatch(/Toast by you Private/);
+  expect(html).toMatch(/Toast .*by you Private/);
   expect(html).not.toContain("Admin:");
 });

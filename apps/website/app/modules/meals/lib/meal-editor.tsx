@@ -12,6 +12,7 @@ import {
   FieldTitle,
 } from "@workspace/ui/components/field";
 import { Input } from "@workspace/ui/components/input";
+import { PageHeader } from "@workspace/ui/components/page-header";
 import { RadioGroup, RadioGroupItem } from "@workspace/ui/components/radio-group";
 import { Textarea } from "@workspace/ui/components/textarea";
 import { ArrowDownIcon, ArrowUpIcon, GlobeIcon, LockIcon, PlusIcon, XIcon } from "lucide-react";
@@ -38,7 +39,7 @@ export function MealEditor({
 }) {
   return (
     <Form method="post" className="mx-auto flex max-w-2xl flex-col gap-6">
-      <h1 className="font-heading text-3xl font-semibold">{title}</h1>
+      <PageHeader className="mb-0" title={title} />
       {children}
       <FieldGroup>
         <Field data-invalid={errors.name ? true : undefined}>

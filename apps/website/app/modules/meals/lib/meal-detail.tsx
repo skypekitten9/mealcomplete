@@ -1,26 +1,29 @@
 import { Badge } from "@workspace/ui/components/badge";
 import { Card, CardContent } from "@workspace/ui/components/card";
 import { Checkbox } from "@workspace/ui/components/checkbox";
+import { PageHeader } from "@workspace/ui/components/page-header";
 import { cn } from "@workspace/ui/lib/utils";
 import { CheckIcon } from "lucide-react";
 import { useState } from "react";
 import { ByLine } from "./by-line";
 import type { Meal } from "./find-meal.server";
-import { MealToolbar } from "./meal-toolbar";
+import { AdminBanner, MealToolbar } from "./meal-toolbar";
 import { VisibilityBadge } from "./visibility-badge";
 
 export function MealDetail({ meal }: { meal: Meal }) {
   return (
     <>
-      <div className="mb-6">
-        <MealToolbar meal={meal} />
-        <h1 className="font-heading text-3xl font-semibold">{meal.name}</h1>
-        {meal.description && <p className="mt-1 text-muted-foreground">{meal.description}</p>}
-        <p className="mt-2 flex items-center gap-2">
+      <AdminBanner meal={meal} />
+      <PageHeader
+        title={meal.name}
+        description={meal.description}
+        actions={<MealToolbar meal={meal} />}
+      >
+        <p className="mt-1 flex items-center gap-2">
           <ByLine creator={meal.creator} />
           {meal.can.seeVisibility && <VisibilityBadge visibility={meal.visibility} />}
         </p>
-      </div>
+      </PageHeader>
 
       <div className="grid gap-4 md:grid-cols-[18rem_1fr] md:items-start">
         <Ingredients key={`ingredients-${meal.id}`} ingredients={meal.ingredients} />
