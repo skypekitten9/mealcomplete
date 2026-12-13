@@ -1,4 +1,4 @@
-// oxlint-disable mealcomplete/no-cursor-utility
+// oxlint-disable mealcomplete/no-cursor-utility, mealcomplete/guard-disabled-interaction
 import { RuleTester } from "vite-plus/lint/plugins-dev";
 import { describe, it } from "vite-plus/test";
 import plugin from "./mealcomplete.js";
@@ -163,6 +163,73 @@ tester.run("no-cursor-utility", plugin.rules["no-cursor-utility"], {
     {
       code: 'const className = "data-disabled:pointer-events-none cursor-default";',
       errors: [{ messageId: "noCursorUtility" }, { messageId: "noDisabledPointerEvents" }],
+    },
+  ],
+});
+
+tester.run("guard-disabled-interaction", plugin.rules["guard-disabled-interaction"], {
+  valid: [
+    'const className = "hover:bg-muted focus:bg-accent";',
+    'const className = "disabled:opacity-50 not-disabled:hover:bg-muted";',
+    'const className = "disabled:opacity-50 not-data-disabled:hover:bg-muted";',
+    'const className = "data-disabled:opacity-50 not-data-disabled:focus:bg-accent";',
+    'const className = "aria-disabled:opacity-50 not-aria-disabled:active:bg-muted";',
+    'const className = "disabled:opacity-50 aria-disabled:opacity-50 not-disabled:not-aria-disabled:hover:bg-muted";',
+    'const className = "disabled:opacity-50 dark:not-data-disabled:hover:bg-input/50";',
+    'const className = "disabled:opacity-50 focus-visible:ring-2 group-hover:bg-muted";',
+    'const className = "group-data-[disabled=true]:opacity-50 peer-disabled:opacity-50 hover:bg-muted";',
+    'const className = "not-disabled:opacity-100 hover:bg-muted";',
+    'const className = "data-[state=open]:opacity-50 [&:hover]:bg-muted hover:bg-muted";',
+    "const meal = 1;",
+  ],
+  invalid: [
+    {
+      code: 'const className = "disabled:opacity-50 hover:bg-muted";',
+      errors: [
+        {
+          messageId: "guardDisabledInteraction",
+          data: { token: "hover:bg-muted", guard: "not-disabled" },
+        },
+      ],
+    },
+    {
+      code: 'const className = "focus:bg-accent data-disabled:opacity-50";',
+      errors: [
+        {
+          messageId: "guardDisabledInteraction",
+          data: { token: "focus:bg-accent", guard: "not-data-disabled" },
+        },
+      ],
+    },
+    {
+      code: 'const className = "aria-disabled:opacity-50 not-data-disabled:hover:text-foreground";',
+      errors: [
+        {
+          messageId: "guardDisabledInteraction",
+          data: { token: "not-data-disabled:hover:text-foreground", guard: "not-aria-disabled" },
+        },
+      ],
+    },
+    {
+      code: 'const className = "disabled:opacity-50 not-disabled:hover:bg-muted active:bg-muted";',
+      errors: [
+        {
+          messageId: "guardDisabledInteraction",
+          data: { token: "active:bg-muted", guard: "not-disabled" },
+        },
+      ],
+    },
+    {
+      code: 'const className = "disabled:opacity-50 dark:data-open:hover:bg-muted";',
+      errors: [{ messageId: "guardDisabledInteraction" }],
+    },
+    {
+      code: 'const className = "data-[x=a:b]:p-1 disabled:opacity-50 hover:bg-muted";',
+      errors: [{ messageId: "guardDisabledInteraction" }],
+    },
+    {
+      code: "const className = `disabled:opacity-50 ${extra} hover:bg-muted`;",
+      errors: [{ messageId: "guardDisabledInteraction" }],
     },
   ],
 });

@@ -17,7 +17,7 @@ export const reviewSchema = z
             .string()
             .min(1)
             .describe(
-              "The finding, in Markdown: the rule or spec line it breaks, and what to do instead.",
+              "The finding, in Markdown, in at most three sentences: the rule heading or spec line it breaks, then what to do instead. The verdict does not repeat it, so this is its only explanation.",
             ),
         }),
       )

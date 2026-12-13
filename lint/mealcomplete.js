@@ -33,7 +33,7 @@ const noCursorUtility = defineRule({
       noCursorUtility:
         "The clickable and disabled cursors come from packages/ui/src/styles/globals.css. Drop the cursor class; set only cursors with another meaning, such as resize.",
       noDisabledPointerEvents:
-        "Disabled elements keep their pointer events so the not-allowed cursor shows. Guard the hover and active styles instead, e.g. not-data-disabled:hover:.",
+        "Disabled elements keep their pointer events so the not-allowed cursor shows. Guard the hover, focus and active styles instead, e.g. not-data-disabled:hover:.",
     },
   },
   create(context) {
@@ -49,6 +49,70 @@ const noCursorUtility = defineRule({
       },
       TemplateElement(node) {
         check(node, node.value.raw);
+      },
+    };
+  },
+});
+
+const disabledGuards = {
+  disabled: ["not-disabled", "not-data-disabled"],
+  "data-disabled": ["not-data-disabled"],
+  "aria-disabled": ["not-aria-disabled"],
+};
+const interactionVariants = new Set(["hover", "focus", "active"]);
+
+function variantsOf(token) {
+  const parts = [];
+  let depth = 0;
+  let start = 0;
+  for (let index = 0; index < token.length; index++) {
+    const char = token[index];
+    if (char === "[" || char === "(") depth++;
+    else if (char === "]" || char === ")") depth--;
+    else if (char === ":" && depth === 0) {
+      parts.push(token.slice(start, index));
+      start = index + 1;
+    }
+  }
+  return parts;
+}
+
+function missingGuard(text) {
+  const tokens = text
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((token) => [token, variantsOf(token)]);
+  const states = Object.keys(disabledGuards).filter((state) =>
+    tokens.some(([, variants]) => variants.includes(state)),
+  );
+  for (const [token, variants] of tokens) {
+    if (!variants.some((variant) => interactionVariants.has(variant))) continue;
+    for (const state of states) {
+      const guards = disabledGuards[state];
+      if (!guards.some((guard) => variants.includes(guard))) return { token, guard: guards[0] };
+    }
+  }
+  return undefined;
+}
+
+const guardDisabledInteraction = defineRule({
+  meta: {
+    messages: {
+      guardDisabledInteraction:
+        "This class string styles a disabled state, so guard `{{token}}` with `{{guard}}:`. Disabled elements keep their pointer events, so an unguarded hover, focus or active style lights them up.",
+    },
+  },
+  create(context) {
+    const check = (node, text) => {
+      const missing = missingGuard(text);
+      if (missing) context.report({ node, messageId: "guardDisabledInteraction", data: missing });
+    };
+    return {
+      Literal(node) {
+        if (typeof node.value === "string") check(node, node.value);
+      },
+      TemplateLiteral(node) {
+        check(node, node.quasis.map((quasi) => quasi.value.raw).join(" "));
       },
     };
   },
@@ -141,5 +205,6 @@ export default definePlugin({
     "no-duplicate-sibling-key": noDuplicateSiblingKey,
     "no-comments": noComments,
     "no-cursor-utility": noCursorUtility,
+    "guard-disabled-interaction": guardDisabledInteraction,
   },
 });
