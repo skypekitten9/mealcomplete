@@ -20,7 +20,7 @@ const porridge: Meal = {
   editingAsAdmin: false,
 };
 
-async function ingredients() {
+function ingredientValues() {
   return [
     page.getByRole("textbox", { name: "Ingredient 1", exact: true }).element(),
     page.getByRole("textbox", { name: "Ingredient 2", exact: true }).element(),
@@ -45,9 +45,19 @@ it("keeps a disabled move button under the pointer but ignores its click", async
 
   await moveFirstUp.click({ force: true });
 
-  expect(await ingredients()).toEqual(["50 g oats", "300 ml milk"]);
+  expect(ingredientValues()).toEqual(["50 g oats", "300 ml milk"]);
 
   await page.getByRole("button", { name: "Move Ingredient 2 up" }).click();
 
-  await expect.poll(ingredients).toEqual(["300 ml milk", "50 g oats"]);
+  await expect.poll(ingredientValues).toEqual(["300 ml milk", "50 g oats"]);
+});
+
+it("shows a pointer on a clickable button and not-allowed on a disabled one", async () => {
+  renderPage(<EditMealPage meal={porridge} username="Anna" />);
+  const moveFirstUp = page.getByRole("button", { name: "Move Ingredient 1 up" });
+  const moveSecondUp = page.getByRole("button", { name: "Move Ingredient 2 up" });
+  await expect.element(moveFirstUp).toBeDisabled();
+
+  expect(getComputedStyle(moveFirstUp.element()).cursor).toBe("not-allowed");
+  expect(getComputedStyle(moveSecondUp.element()).cursor).toBe("pointer");
 });
