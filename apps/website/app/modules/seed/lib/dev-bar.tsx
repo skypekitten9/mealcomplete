@@ -18,7 +18,7 @@ export function DevBar({ account }: { account: Account }) {
       className="fixed right-3 bottom-3 z-50 rounded-lg border bg-background/95 text-sm shadow-lg"
     >
       <details>
-        <summary className="cursor-pointer px-3 py-2">
+        <summary className="px-3 py-2">
           <span className="font-medium">Dev</span> · {status(account)}
         </summary>
         <div className="w-72 border-t p-3">

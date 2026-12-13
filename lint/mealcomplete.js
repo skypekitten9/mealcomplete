@@ -24,6 +24,36 @@ const noArbitraryColor = defineRule({
   },
 });
 
+const baseCursor = /(?:^|\s)(?:\S*:)?cursor-(?:pointer|default|not-allowed)(?=\s|$)/;
+const disabledPointerEvents = /(?:^|\s)\S*disabled\S*:pointer-events-none(?=\s|$)/;
+
+const noCursorUtility = defineRule({
+  meta: {
+    messages: {
+      noCursorUtility:
+        "The clickable and disabled cursors come from packages/ui/src/styles/globals.css. Drop the cursor class; set only cursors with another meaning, such as resize.",
+      noDisabledPointerEvents:
+        "Disabled elements keep their pointer events so the not-allowed cursor shows. Guard the hover and active styles instead, e.g. not-data-disabled:hover:.",
+    },
+  },
+  create(context) {
+    const check = (node, text) => {
+      if (baseCursor.test(text)) context.report({ node, messageId: "noCursorUtility" });
+      if (disabledPointerEvents.test(text)) {
+        context.report({ node, messageId: "noDisabledPointerEvents" });
+      }
+    };
+    return {
+      Literal(node) {
+        if (typeof node.value === "string") check(node, node.value);
+      },
+      TemplateElement(node) {
+        check(node, node.value.raw);
+      },
+    };
+  },
+});
+
 function renderedElements(expression) {
   switch (expression.type) {
     case "JSXElement":
@@ -110,5 +140,6 @@ export default definePlugin({
     "no-arbitrary-color": noArbitraryColor,
     "no-duplicate-sibling-key": noDuplicateSiblingKey,
     "no-comments": noComments,
+    "no-cursor-utility": noCursorUtility,
   },
 });

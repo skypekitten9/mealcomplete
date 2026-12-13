@@ -89,11 +89,7 @@ function AppSidebar() {
                 </SidebarMenuButton>
               </SidebarMenuItem>
               <SidebarMenuItem>
-                <SidebarMenuButton
-                  tooltip="Meal Plans (soon)"
-                  aria-disabled="true"
-                  className="aria-disabled:pointer-events-auto aria-disabled:cursor-not-allowed aria-disabled:hover:bg-transparent aria-disabled:active:bg-transparent"
-                >
+                <SidebarMenuButton tooltip="Meal Plans (soon)" aria-disabled="true">
                   <CalendarDaysIcon />
                   <span>Meal Plans</span>
                   <Badge variant="outline" className="ml-auto group-data-[collapsible=icon]:hidden">
