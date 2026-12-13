@@ -38,71 +38,73 @@ export function MealEditor({
   children?: ReactNode;
 }) {
   return (
-    <Form method="post" className="mx-auto flex max-w-2xl flex-col gap-6">
-      <PageHeader className="mb-0" title={title} />
-      {children}
-      <FieldGroup>
-        <Field data-invalid={errors.name ? true : undefined}>
-          <FieldLabel htmlFor="meal-name">Name</FieldLabel>
-          <Input
-            id="meal-name"
-            name="name"
-            defaultValue={initial.name}
-            placeholder="e.g. Red lentil soup"
-            maxLength={mealLimits.name}
-            autoFocus
-            aria-invalid={errors.name ? true : undefined}
+    <>
+      <PageHeader title={title} />
+      <Form method="post" className="flex max-w-2xl flex-col gap-6">
+        {children}
+        <FieldGroup>
+          <Field data-invalid={errors.name ? true : undefined}>
+            <FieldLabel htmlFor="meal-name">Name</FieldLabel>
+            <Input
+              id="meal-name"
+              name="name"
+              defaultValue={initial.name}
+              placeholder="e.g. Red lentil soup"
+              maxLength={mealLimits.name}
+              autoFocus
+              aria-invalid={errors.name ? true : undefined}
+            />
+            <FieldError>{errors.name}</FieldError>
+          </Field>
+          <Field data-invalid={errors.description ? true : undefined}>
+            <FieldLabel htmlFor="meal-description">
+              Description <span className="font-normal text-muted-foreground">(optional)</span>
+            </FieldLabel>
+            <Input
+              id="meal-description"
+              name="description"
+              defaultValue={initial.description}
+              maxLength={mealLimits.description}
+              aria-invalid={errors.description ? true : undefined}
+            />
+            <FieldError>{errors.description}</FieldError>
+          </Field>
+
+          <RowList
+            legend="Ingredients"
+            hint="Press Enter to add the next one."
+            name="ingredient"
+            noun="Ingredient"
+            initial={initial.ingredients}
+            error={errors.ingredients}
+            placeholder="e.g. 200 g spaghetti"
+            maxLength={mealLimits.ingredient}
           />
-          <FieldError>{errors.name}</FieldError>
-        </Field>
-        <Field data-invalid={errors.description ? true : undefined}>
-          <FieldLabel htmlFor="meal-description">
-            Description <span className="font-normal text-muted-foreground">(optional)</span>
-          </FieldLabel>
-          <Input
-            id="meal-description"
-            name="description"
-            defaultValue={initial.description}
-            maxLength={mealLimits.description}
-            aria-invalid={errors.description ? true : undefined}
+          <RowList
+            legend="Recipe"
+            hint="Optional. Press Enter for the next Step, Shift+Enter for a new line within one. A Meal without Steps has no Recipe."
+            name="step"
+            noun="Step"
+            initial={initial.steps}
+            error={errors.steps}
+            placeholder="e.g. Boil the pasta in salted water."
+            maxLength={mealLimits.step}
+            numbered
           />
-          <FieldError>{errors.description}</FieldError>
-        </Field>
 
-        <RowList
-          legend="Ingredients"
-          hint="Press Enter to add the next one."
-          name="ingredient"
-          noun="Ingredient"
-          initial={initial.ingredients}
-          error={errors.ingredients}
-          placeholder="e.g. 200 g spaghetti"
-          maxLength={mealLimits.ingredient}
-        />
-        <RowList
-          legend="Recipe"
-          hint="Optional. Press Enter for the next Step, Shift+Enter for a new line within one. A Meal without Steps has no Recipe."
-          name="step"
-          noun="Step"
-          initial={initial.steps}
-          error={errors.steps}
-          placeholder="e.g. Boil the pasta in salted water."
-          maxLength={mealLimits.step}
-          numbered
-        />
+          {visibilityFor !== undefined && (
+            <VisibilityChoice username={visibilityFor} initial={initial.visibility} />
+          )}
+        </FieldGroup>
 
-        {visibilityFor !== undefined && (
-          <VisibilityChoice username={visibilityFor} initial={initial.visibility} />
-        )}
-      </FieldGroup>
-
-      <div className="flex gap-2">
-        <Button type="submit">{submitLabel}</Button>
-        <Button variant="ghost" render={<Link to={cancelTo} />} nativeButton={false}>
-          Cancel
-        </Button>
-      </div>
-    </Form>
+        <div className="flex gap-2">
+          <Button type="submit">{submitLabel}</Button>
+          <Button variant="ghost" render={<Link to={cancelTo} />} nativeButton={false}>
+            Cancel
+          </Button>
+        </div>
+      </Form>
+    </>
   );
 }
 

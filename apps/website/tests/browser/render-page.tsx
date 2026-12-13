@@ -43,6 +43,7 @@ export function renderPage(
       HydrateFallback: () => null,
       Component: Page,
       children: [
+        { path: "*", Component: () => null },
         {
           path: "theme",
           async action({ request }) {

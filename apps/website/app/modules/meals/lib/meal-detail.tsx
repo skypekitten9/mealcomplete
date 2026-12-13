@@ -7,18 +7,15 @@ import { CheckIcon } from "lucide-react";
 import { useState } from "react";
 import { ByLine } from "./by-line";
 import type { Meal } from "./find-meal.server";
-import { AdminBanner, MealToolbar } from "./meal-toolbar";
+import { mealActions } from "./meal-toolbar";
 import { VisibilityBadge } from "./visibility-badge";
 
 export function MealDetail({ meal }: { meal: Meal }) {
+  const { banner, toolbar } = mealActions(meal);
   return (
     <>
-      <AdminBanner meal={meal} />
-      <PageHeader
-        title={meal.name}
-        description={meal.description}
-        actions={<MealToolbar meal={meal} />}
-      >
+      {banner}
+      <PageHeader title={meal.name} description={meal.description} actions={toolbar}>
         <p className="mt-1 flex items-center gap-2">
           <ByLine creator={meal.creator} />
           {meal.can.seeVisibility && <VisibilityBadge visibility={meal.visibility} />}

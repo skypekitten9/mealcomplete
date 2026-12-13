@@ -40,6 +40,10 @@ function accountEntry(html: string) {
   };
 }
 
+function inShell(html: string) {
+  return html.includes('data-slot="sidebar-wrapper"');
+}
+
 async function signedInOwner() {
   const anna = await signUp("anna@example.com", "Anna");
   const id = await createMeal(anna, { name: "Red lentil soup", ingredients: ["lentils"] });
@@ -108,6 +112,7 @@ describe.each(shellPages)("the Shell on $page", ({ path, inMeals, trail }) => {
 
     expect(response.status).toBe(200);
     const html = await response.text();
+    expect(inShell(html)).toBe(true);
     expect(links(html, "/meals").map((link) => link.text)).toContain("Mealcomplete");
     expect(navLink(html)).toBeDefined();
     expect(html).toMatch(
@@ -180,17 +185,13 @@ describe("the account entry in a collapsed sidebar", () => {
 });
 
 describe("pages outside the Shell", () => {
-  it.each(["/sign-in", "/choose-username"])(
-    "%s renders no sidebar or breadcrumbs",
-    async (path) => {
-      const browser = await signIn("new@example.com");
+  it.each(["/sign-in", "/choose-username"])("%s renders outside the Shell", async (path) => {
+    const browser = await signIn("new@example.com");
 
-      const response = await browser.request(path);
+    const response = await browser.request(path);
 
-      expect(response.status).toBe(200);
-      const html = await response.text();
-      expect(html).not.toContain("Meal Plans");
-      expect(html).not.toContain('aria-label="breadcrumb"');
-    },
-  );
+    expect(response.status).toBe(200);
+    const html = await response.text();
+    expect(inShell(html)).toBe(false);
+  });
 });

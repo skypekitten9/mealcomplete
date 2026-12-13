@@ -27,7 +27,6 @@ export function MealList({ listing }: { listing: MealListing }) {
   return (
     <>
       <PageHeader
-        className="mb-0"
         title="Meals"
         actions={
           canSignIn && (

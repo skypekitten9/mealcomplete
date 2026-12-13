@@ -16,6 +16,7 @@ import {
   useSidebar,
 } from "@workspace/ui/components/sidebar";
 import { CalendarDaysIcon, LeafIcon, UtensilsIcon } from "lucide-react";
+import { useEffect } from "react";
 import { Link, Outlet, useLocation } from "react-router";
 import { AccountMenu } from "~/modules/auth";
 import { CelebrateButton } from "~/modules/celebrate";
@@ -49,9 +50,12 @@ export function Shell({ sidebarOpen }: { sidebarOpen: boolean }) {
 
 function AppSidebar() {
   const { setOpenMobile, state, isMobile } = useSidebar();
-  const { pathname } = useLocation();
+  const { key, pathname } = useLocation();
   const inMeals = pathname === "/meals" || pathname.startsWith("/meals/");
-  const closeMobile = () => setOpenMobile(false);
+
+  useEffect(() => {
+    setOpenMobile(false);
+  }, [key, setOpenMobile]);
 
   return (
     <Sidebar collapsible="icon">
@@ -61,7 +65,7 @@ function AppSidebar() {
             <SidebarMenuButton
               tooltip="Mealcomplete"
               className="font-medium text-brand hover:text-brand"
-              render={<Link to="/meals" onClick={closeMobile} />}
+              render={<Link to="/meals" />}
             >
               <LeafIcon />
               <span>Mealcomplete</span>
@@ -78,14 +82,18 @@ function AppSidebar() {
                   tooltip="Meals"
                   isActive={inMeals}
                   aria-current={inMeals ? "page" : undefined}
-                  render={<Link to="/meals" onClick={closeMobile} />}
+                  render={<Link to="/meals" />}
                 >
                   <UtensilsIcon />
                   <span>Meals</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
               <SidebarMenuItem>
-                <SidebarMenuButton tooltip="Meal Plans (soon)" aria-disabled="true">
+                <SidebarMenuButton
+                  tooltip="Meal Plans (soon)"
+                  aria-disabled="true"
+                  className="aria-disabled:pointer-events-auto aria-disabled:cursor-not-allowed aria-disabled:hover:bg-transparent aria-disabled:active:bg-transparent"
+                >
                   <CalendarDaysIcon />
                   <span>Meal Plans</span>
                   <Badge variant="outline" className="ml-auto group-data-[collapsible=icon]:hidden">

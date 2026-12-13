@@ -65,6 +65,22 @@ describe("the Meals list's page header", () => {
   });
 });
 
+describe.each([
+  { page: "New Meal", path: () => "/meals/new" },
+  { page: "Edit Meal", path: (id: number) => `/meals/${id}/edit` },
+])("the page header on $page", ({ path }) => {
+  it("sits above the form, not inside its narrow column", async () => {
+    const { anna, id } = await signedInOwner();
+
+    const html = await (await anna.request(path(id))).text();
+
+    const form = /<form[^>]*method="post".*?<\/form>/s.exec(html)?.[0] ?? "";
+    expect(form).toContain('name="name"');
+    expect(form).not.toContain('data-slot="page-header"');
+    expect(html.indexOf('data-slot="page-header"')).toBeLessThan(html.indexOf(form));
+  });
+});
+
 describe("a Meal's page header", () => {
   it("shows its name, description and the owner's actions, with the by-line and badge below", async () => {
     const anna = await signUp("anna@example.com", "Anna");
@@ -113,10 +129,26 @@ describe("the Settings page", () => {
       ["Username", "Shown on the Meals you share."],
       [
         "Delete account",
-        "This permanently deletes your account and your 0 Meals. There's no undo.",
+        "This permanently deletes your account and your 0 Meals. There's no undo. Type your Username, Anna, to confirm.",
       ],
     ]);
+  });
+
+  it("puts each row's input at the top of its column, named but with no label above it", async () => {
+    const anna = await signUp("anna@example.com", "Anna");
+
+    const html = await (await anna.request("/settings")).text();
+
     expect(html).toMatch(/<input(?=[^>]*name="username")(?=[^>]*aria-label="Username")/);
+    expect(html).toMatch(
+      /<input(?=[^>]*name="confirmation")(?=[^>]*aria-label="Type your Username, Anna, to confirm")/,
+    );
+    const columns = [...html.matchAll(/<section[^>]*>.*?<\/p><\/div><div>(.*?)<\/section>/gs)];
+    expect(columns).toHaveLength(2);
+    for (const [, column = ""] of columns) {
+      expect(column).not.toContain("<label");
+      expect(column.indexOf("<input")).toBeLessThan(column.search(/<(p|button)\b/));
+    }
     expect(html).not.toContain('data-slot="card"');
   });
 });

@@ -27,6 +27,7 @@ printed a different one, use that.
 
 ```bash
 agent-browser open 'http://localhost:5173/sign-in?returnTo=/meals'
+agent-browser wait --fn 'Object.keys(document.querySelector("main form button")).some(k => k.startsWith("__reactProps"))'
 agent-browser click 'main form:has(input[value="cook@example.com"]) button'
 agent-browser wait --text 'Signed in as Cora_Cook'
 ```

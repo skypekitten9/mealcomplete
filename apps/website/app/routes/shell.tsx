@@ -6,6 +6,6 @@ export function loader({ request }: Route.LoaderArgs) {
   return { sidebarOpen: sidebarOpen(request) };
 }
 
-export default function ShellLayout({ loaderData }: Route.ComponentProps) {
+export default function ShellRoute({ loaderData }: Route.ComponentProps) {
   return <Shell sidebarOpen={loaderData.sidebarOpen} />;
 }

@@ -46,7 +46,7 @@ export function SettingsPage({
       </SettingsRow>
       <SettingsRow
         title="Delete account"
-        description={`This permanently deletes your account and your ${meals}. There's no undo.`}
+        description={`This permanently deletes your account and your ${meals}. There's no undo. Type your Username, ${user.username}, to confirm.`}
         danger
       >
         <DeleteAccountForm username={user.username} refused={deletionRefused} />

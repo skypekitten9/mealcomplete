@@ -1,5 +1,5 @@
 import { Button } from "@workspace/ui/components/button";
-import { Field, FieldError, FieldGroup, FieldLabel } from "@workspace/ui/components/field";
+import { Field, FieldError, FieldGroup } from "@workspace/ui/components/field";
 import { Input } from "@workspace/ui/components/input";
 import { Form } from "react-router";
 import type { DeletionRefusal } from "./deletion-refusal";
@@ -19,16 +19,10 @@ export function DeleteAccountForm({
   return (
     <Form method="post">
       <FieldGroup>
-        {refused === "failed" && (
-          <p role="alert" className="text-sm text-destructive">
-            {refusalMessages.failed}
-          </p>
-        )}
         <Field data-invalid={refused === "mismatch" ? true : undefined}>
-          <FieldLabel htmlFor="confirmation">Type your Username, {username}, to confirm</FieldLabel>
           <Input
-            id="confirmation"
             name="confirmation"
+            aria-label={`Type your Username, ${username}, to confirm`}
             required
             autoComplete="off"
             className="max-w-sm"
@@ -36,6 +30,11 @@ export function DeleteAccountForm({
           />
           {refused === "mismatch" && <FieldError>{refusalMessages.mismatch}</FieldError>}
         </Field>
+        {refused === "failed" && (
+          <p role="alert" className="text-sm text-destructive">
+            {refusalMessages.failed}
+          </p>
+        )}
         <Button
           type="submit"
           name="intent"
