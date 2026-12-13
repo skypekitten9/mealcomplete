@@ -42,6 +42,11 @@ function hue([r, g, b]: Rgb) {
   return 60 * ((r - g) / delta + 4);
 }
 
+function isYellow(rgb: Rgb) {
+  const degrees = hue(rgb);
+  return degrees >= 40 && degrees <= 65;
+}
+
 async function noticeColors() {
   const note = page.getByRole("note");
   await expect.element(note).toBeVisible();
@@ -60,10 +65,8 @@ describe.each(["light", "dark"] as const)("the Admin notice in the %s theme", (t
 
     const { background, text } = await noticeColors();
 
-    expect(hue(background)).toBeGreaterThanOrEqual(40);
-    expect(hue(background)).toBeLessThanOrEqual(65);
-    expect(hue(text)).toBeGreaterThanOrEqual(40);
-    expect(hue(text)).toBeLessThanOrEqual(65);
+    expect(isYellow(background)).toBe(true);
+    expect(isYellow(text)).toBe(true);
     expect(contrast(background, text)).toBeGreaterThanOrEqual(4.5);
   });
 });
