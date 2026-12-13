@@ -15,11 +15,23 @@ agent-browser install
 `--allow-scripts` lets the package's postinstall run, which npm blocks by
 default.
 
-## Asking your own question
+## The dev server
 
-Start the app with `vp run dev` first. The examples below use
-`http://localhost:5173`, the dev server's default address — if `vp run dev`
-printed a different one, use that.
+Give the local D1 its tables once, then start the app in the background:
+
+```bash
+vp run website#db:migrate:local
+vp run dev > /tmp/dev.log 2>&1 &
+```
+
+The examples below use `http://localhost:5173`, the dev server's default
+address — if `/tmp/dev.log` shows a different one, use that.
+
+Leave the dev server running when you finish: the session that started you
+cleans it up. To stop a process early, stop it by the PID or background task
+you started it with.
+
+## Asking your own question
 
 ### Signing in
 

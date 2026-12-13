@@ -23,8 +23,7 @@ Cut the spec into tickets on these lines:
 
 When a ticket changes something in the UI, save a screenshot of it as it is
 now, as /tmp/evidence/<position>-<name>.png. docs/agents/agent-browser.md says
-how; run `vp run website#db:migrate:local` once before `vp run dev`. Reference
-it in that ticket's body by its absolute path, e.g.
+how. Reference it in that ticket's body by its absolute path, e.g.
 `![now](/tmp/evidence/3-meals.png)`. The workflow uploads them.
 
 You are read-only, apart from /tmp/evidence/. You will be asked for the queue

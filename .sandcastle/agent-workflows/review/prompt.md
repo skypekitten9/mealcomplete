@@ -48,7 +48,6 @@ Skip preambles and keep prose brief; use the domain language from GLOSSARY.md.
 Drop a section that would be empty, except the two verdict lines.
 
 When the change shows in the UI, save screenshots as PNGs in /tmp/evidence/.
-docs/agents/agent-browser.md says how; run `vp run website#db:migrate:local`
-once before `vp run dev`.
+docs/agents/agent-browser.md says how.
 Reference each in the verdict by its absolute path, e.g.
 `![after](/tmp/evidence/after.png)`. The workflow uploads them.
