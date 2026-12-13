@@ -1,10 +1,12 @@
 import { afterEach, expect, it } from "vite-plus/test";
 import { page } from "vite-plus/test/browser";
 import { renderPage } from "../../../../tests/browser/render-page";
-import { SIDEBAR_COOKIE_NAME, Shell } from "../index";
+import { Shell } from "../index";
+
+const sidebarCookie = "sidebar_state";
 
 async function sidebarStateCookie() {
-  return (await cookieStore.get(SIDEBAR_COOKIE_NAME))?.value;
+  return (await cookieStore.get(sidebarCookie))?.value;
 }
 
 function mealsLinkWidth() {
@@ -12,7 +14,7 @@ function mealsLinkWidth() {
 }
 
 afterEach(async () => {
-  await cookieStore.delete(SIDEBAR_COOKIE_NAME);
+  await cookieStore.delete(sidebarCookie);
 });
 
 it("collapses the sidebar to icons and expands it again, remembering the choice", async () => {

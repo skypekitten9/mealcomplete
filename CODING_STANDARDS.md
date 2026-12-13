@@ -21,6 +21,7 @@ A Module's server functions take only what they actually read, so the type state
 - **Inputs are data, narrowly typed.** Pass the Viewer as `{ id, isAdmin } | null`, an id as a `string`, a form as `FormData`, and a URL as a `URL`. Don't pass a route's `args`, which hides what the function reads.
 - **D1 is passed as `db`, not `context`,** when D1 is all the function needs. Tests use the real D1 from the Workers pool rather than a fake.
 - **`context` stays only in a Module that keeps per-request state there.** That means state its own middleware sets, such as auth's session and the notices. Reading it back is that Module's implementation, so callers keep passing `context` and never see what's inside.
+- **A cookie a Module owns is read from the `Request`.** The cookie is that Module's per-request state, like auth's `context`, so callers pass the `Request` and never see the cookie's name or format.
 - **Import a collaborator; don't inject it, unless it has two adapters.** Auth's sign-in redirect is imported. The sign-in provider (WorkOS or the fake) is injected.
 
 Routes do the translation: they identify the Viewer through auth, call `getD1(context)` and pass the D1 binding and the data in. A Module wraps the binding with `database(db)` itself, so its tests can pass `env.DB` without reaching the app's schema.
