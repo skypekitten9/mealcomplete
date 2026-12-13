@@ -15,7 +15,7 @@ export function DevBar({ account }: { account: Account }) {
     <aside
       data-dev-bar
       aria-label="Dev bar"
-      className="fixed bottom-3 left-3 z-50 rounded-lg border bg-background/95 text-sm shadow-lg"
+      className="fixed right-3 bottom-3 z-50 rounded-lg border bg-background/95 text-sm shadow-lg"
     >
       <details>
         <summary className="cursor-pointer px-3 py-2">

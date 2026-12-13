@@ -17,7 +17,6 @@ import { MealCardSkeleton } from "./meal-card-skeleton";
 import { MEAL_PAGE_SIZE, mealListPath } from "./meal-list-query";
 import { MealListTabs } from "./meal-list-tabs";
 import { MealListToolbar } from "./meal-list-toolbar";
-import { MealsLayout } from "./meals-layout";
 import { NoMealsYet } from "./no-meals-yet";
 import { VisibilityBadge } from "./visibility-badge";
 
@@ -25,7 +24,7 @@ export function MealList({ listing }: { listing: MealListing }) {
   const { query, total, myMealCount } = listing;
   const canSignIn = useAccount().kind !== "unavailable";
   return (
-    <MealsLayout>
+    <>
       <div className="flex items-center justify-between gap-4">
         <h1 className="font-heading text-3xl font-semibold">Meals</h1>
         <div className="flex flex-wrap justify-end gap-2">
@@ -65,7 +64,7 @@ export function MealList({ listing }: { listing: MealListing }) {
           )}
         </>
       )}
-    </MealsLayout>
+    </>
   );
 }
 

@@ -8,7 +8,7 @@ import {
 } from "@workspace/ui/components/field";
 import { Input } from "@workspace/ui/components/input";
 import { Form } from "react-router";
-import { AuthPage } from "./auth-page";
+import { AuthCard } from "./auth-page";
 import { DeleteAccountForm } from "./delete-account-form";
 import type { DeletionRefusal } from "./deletion-refusal";
 import { usernameRejectionMessages, type UsernameRejection } from "./username-messages";
@@ -23,7 +23,7 @@ export function SettingsPage({
   deletionRefused?: DeletionRefusal;
 }) {
   return (
-    <AuthPage title="Settings" description={`Signed in as ${user.username}`}>
+    <AuthCard title="Settings" description={`Signed in as ${user.username}`}>
       <Form method="post">
         <FieldGroup>
           <Field data-invalid={rejected ? true : undefined}>
@@ -56,6 +56,6 @@ export function SettingsPage({
         mealCount={user.mealCount}
         refused={deletionRefused}
       />
-    </AuthPage>
+    </AuthCard>
   );
 }

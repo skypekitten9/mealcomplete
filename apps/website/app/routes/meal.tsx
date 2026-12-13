@@ -1,8 +1,14 @@
 import { getUser, requireUser } from "../modules/auth/index.server";
 import { MealDetail } from "../modules/meals";
 import { findMeal, mealPageAction } from "../modules/meals/index.server";
+import { breadcrumbs } from "../modules/shell";
 import { getD1 } from "../db/client.server";
 import type { Route } from "./+types/meal";
+
+export const handle = breadcrumbs((meal: Route.ComponentProps["loaderData"]) => [
+  { label: "Meals", to: "/meals" },
+  { label: meal.name },
+]);
 
 export function loader({ params, context }: Route.LoaderArgs) {
   return findMeal(getD1(context), getUser(context), params.id);

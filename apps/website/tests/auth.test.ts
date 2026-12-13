@@ -19,10 +19,10 @@ describe("header account control", () => {
     });
   });
 
-  it("shows Sign in on the home page", async () => {
-    const html = await (await request("/")).text();
+  it("shows visitors Sign in on a Meal page, returning to that Meal", async () => {
+    const html = await (await request("/meals/1")).text();
 
-    expect(accountLink(html)?.text).toBe("Sign in");
+    expect(accountLink(html)).toEqual({ href: "/sign-in?returnTo=%2Fmeals%2F1", text: "Sign in" });
   });
 });
 

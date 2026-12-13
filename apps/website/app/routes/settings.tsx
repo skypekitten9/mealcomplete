@@ -1,8 +1,11 @@
 import { SettingsPage } from "../modules/auth";
 import { chooseUsername, deleteAccount, requireUser } from "../modules/auth/index.server";
 import { countOwnedMeals } from "../modules/meals/index.server";
+import { breadcrumbs } from "../modules/shell";
 import { getD1 } from "../db/client.server";
 import type { Route } from "./+types/settings";
+
+export const handle = breadcrumbs(() => [{ label: "Settings" }]);
 
 export function meta(): Route.MetaDescriptors {
   return [{ title: "Settings" }];
