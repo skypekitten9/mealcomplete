@@ -13,21 +13,39 @@ Leave the human reviewer as little as possible. Fix every finding you can on
 `vp test` must pass after your last commit. The workflow pushes your commits.
 Leave `.github/` untouched.
 
-Every finding you leave unfixed becomes an inline comment on its file and
-line. You will be asked for them as structured output.
+Each finding lives in one place. A finding you fixed lives in its commit and
+one row of the verdict's Fixed table. A finding you left lives in its inline
+comment, which you will be asked for as structured output; the verdict names it
+in one line. Only a left finding outside the diff's hunks, which can't take an
+inline comment, carries its reasoning in the verdict.
 
-Write your verdict on the branch, after your fixes, to /tmp/review-verdict.md:
+Write your verdict on the branch, after your fixes, to /tmp/review-verdict.md.
+Skip preambles and keep prose brief; use the domain language from GLOSSARY.md.
 
     ## Standards: PASS | CHANGES REQUESTED
-    One line of reasoning, then the findings, worst first: each one fixed
-    (its commit) or left (its file and line), citing the rule by heading.
-
     ## Spec: PASS | CHANGES REQUESTED
-    One line of reasoning, then the findings, fixed or left.
+
+    ## Fixed
+
+    | Commit | Change | Rule |
+    | --- | --- | --- |
+    | <sha> | <what changed, as a diff-sketch: `hover:` → `not-data-disabled:hover:`> | Standards: <heading> or Spec: "<quoted line>" |
+
+    ## Left for you
+
+    - `<file>:<line>`: <the decision you need, in under ten words>
+
+    ## Evidence
+
+    What you checked yourself and saw: screenshots, values read in the
+    browser, checks run. Leave out what the diff already shows.
 
     ## Rules this review wanted and could not find
+
     Anything you wanted to fail the change for that no standard covers.
     The retro reads this list.
+
+Drop a section that would be empty, except the two verdict lines.
 
 When the change shows in the UI, save screenshots as PNGs in /tmp/evidence/.
 docs/agents/agent-browser.md says how; run `vp run website#db:migrate:local`
